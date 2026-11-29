@@ -10,7 +10,8 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        xmlns:controls="clr-namespace:YUK1.Views.Controls">
 
     <!-- Container ngoài có Margin để chừa khoảng cho DropShadow không bị cắt -->
     <Grid Margin="14">
@@ -67,20 +68,7 @@
                     <ContentControl x:Name="PixelFaceHost"
                                     HorizontalAlignment="Stretch"
                                     VerticalAlignment="Stretch">
-                        <!-- Placeholder tạm để xem trước đôi mắt viên nén dọc -->
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
-                            <Border Width="14"
-                                    Height="34"
-                                    CornerRadius="7"
-                                    Margin="0,0,22,0"
-                                    Background="{StaticResource MoonlightBlueBrush}"/>
-                            <Border Width="14"
-                                    Height="34"
-                                    CornerRadius="7"
-                                    Background="{StaticResource MoonlightBlueBrush}"/>
-                        </StackPanel>
+                        <controls:PixelFaceControl x:Name="PixelFace"/>
                     </ContentControl>
                 </Border>
 

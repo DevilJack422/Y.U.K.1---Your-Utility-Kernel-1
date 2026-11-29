@@ -4,7 +4,7 @@ namespace YUK1.Services;
 
 public class StartupService : IStartupService
 {
-    private const string RunRegisterPath = @"SOFTWARE/Microsoft/Windows/CurrentVersion/Run";
+    private const string RunRegisterPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     private const string AppName = "YUK1";
 
     public bool IsEnabled()
@@ -30,6 +30,9 @@ public class StartupService : IStartupService
                 key.SetValue(AppName, $"\"{exePath}\"");
             }
         }
-        key.DeleteValue(AppName, throwOnMissingValue: false);
+        else
+        {
+            key.DeleteValue(AppName, throwOnMissingValue: false);
+        }
     }
 }
