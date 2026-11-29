@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Data;
 using System.Windows;
+using YUK1.Services;
 
 namespace YUK1;
 
@@ -9,5 +10,43 @@ namespace YUK1;
 /// </summary>
 public partial class App : Application
 {
+    private IConfigurationService? _configService;
+    private IStartupService? _startupService;
+    private IHotkeyService? _hotkeyService;
+    private ITrayIconService? _trayIconService;
+    private MainWindow? _mainWindow;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _configService = new ConfigurationService();
+        var setting = _configService.Settings;
+
+        _startupService = new StartupService();
+        _startupService.SetEnabled(setting.Widget.AutoStartWithWindows);
+
+        _mainWindow = new MainWindow();
+        _mainWindow.Show();
+
+        _hotkeyService = new HotkeyService();
+        _hotkeyService.Register(setting.Widget.Hotkey, _mainWindow.ToggleVisibility);
+
+        _trayIconService = new TrayIconService();
+        _trayIconService.Initialize(_mainWindow.ToggleVisibility, _startupService.SetEnabled, _startupService.IsEnabled(), ExitApplication);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _hotkeyService?.Dispose();
+        _trayIconService?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void ExitApplication()
+    {
+        _mainWindow?.PrepareForShutdown();
+        Shutdown();
+    }
 }
 

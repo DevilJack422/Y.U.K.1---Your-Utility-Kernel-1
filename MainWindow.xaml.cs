@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.ComponentModel;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -16,8 +17,44 @@ namespace YUK1;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private bool _allowedClose;
+
     public MainWindow()
     {
         InitializeComponent();
+    }
+
+    public void PrepareForShutdown()
+    {
+        _allowedClose = true;
+    }
+
+    public void ToggleVisibility()
+    {
+        if (!IsVisible)
+        {
+            Show();
+            Activate();
+            ChatInputBox.Focus();
+            return;
+        }
+        Hide();
+
+
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_allowedClose)
+        {
+            e.Cancel = true;
+            Hide();
+        }
+        base.OnClosing(e);
+    }
+
+    private void WidgetRoot_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left) DragMove();
     }
 }

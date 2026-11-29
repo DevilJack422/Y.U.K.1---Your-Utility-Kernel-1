@@ -30,7 +30,7 @@ public class HotkeyService : IHotkeyService
         } 
         catch (HotkeyAlreadyRegisteredException)
         {
-            IsRegistered = true;
+            IsRegistered = false;
             return false;
         }
     }
@@ -52,7 +52,7 @@ public class HotkeyService : IHotkeyService
     private void OnHotkeyPressed(object? sender, HotkeyEventArgs e)
     {
         e.Handled = true;
-        if (sender != null) _callback?.Invoke();
+        _callback?.Invoke();
     }
 
     private static bool TryParseHotkey(string expression, out ModifierKeys modifiers, out Key key)
