@@ -140,7 +140,7 @@ public class PixelExpressionEngine : IPixelExpressionEngine
         {
             foreach (int col in new[] { leftCol, rightCol })
             {
-                SetPixel(frame, topRow + i, col + 1);
+                SetPixel(frame, topRow + i, col + i);
                 SetPixel(frame, topRow + i, col + 3 - i);
             }
         }

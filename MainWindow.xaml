@@ -39,7 +39,7 @@
                               HorizontalAlignment="Right"
                               VerticalAlignment="Top"
                               Panel.ZIndex="10"
-                              ToolTip="Lịch sử hội thoại"
+                              ToolTip="Chat History"
                               Style="{StaticResource IconToggleButtonStyle}">
                     <Path Data="M3,5 H13 M3,8 H11 M3,11 H9"
                           Width="14"
