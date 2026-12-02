@@ -4,7 +4,7 @@ using NHotkey.Wpf;
 
 namespace YUK1.Services;
 
-public class HotkeyService : IHotkeyService
+public class HotkeyService : DisposableServiceBase, IHotkeyService
 {
     private const string HotkeyName = "YUK1_ToggleWidget";
     private Action? _callback;
@@ -44,7 +44,7 @@ public class HotkeyService : IHotkeyService
         _callback = null;
     }
 
-    public void Dispose()
+    protected override void ReleaseResources()
     {
         Unregister();
     }

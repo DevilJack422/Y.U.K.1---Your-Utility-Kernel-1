@@ -1,11 +1,18 @@
 using Microsoft.Extensions.Configuration;
+using YUK1.Constants;
 using YUK1.Models;
 
 namespace YUK1.Services;
 
 public class ConfigurationService : IConfigurationService
 {
-    private const string DefaultOllamaBaseUrl = "http://localhost:11434";
+    private const int MinOllamaTimeoutSeconds = 5;
+    private const int MaxOllamaTimeoutSeconds = 120;
+    private const int MinPollIntervalMs = 1000;
+    private const int MaxPollIntervalMs = 5000;
+    private const int MinBackgroundPollIntervalMs = 5000;
+    private const int MinPopoverAutoCloseSeconds = 3;
+
     private readonly string _basePath;
 
     public AppSettings Settings { get; private set; } = new();
@@ -38,21 +45,21 @@ public class ConfigurationService : IConfigurationService
 
         if (!Uri.TryCreate(settings.Ollama.BaseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            settings.Ollama.BaseUrl = DefaultOllamaBaseUrl;
+            settings.Ollama.BaseUrl = AppConstants.Defaults.OllamaBaseUrl;
         }
-        settings.Ollama.TimeoutSeconds = Math.Clamp(settings.Ollama.TimeoutSeconds, 5, 120);
+        settings.Ollama.TimeoutSeconds = Math.Clamp(settings.Ollama.TimeoutSeconds, MinOllamaTimeoutSeconds, MaxOllamaTimeoutSeconds);
 
-        settings.HardwareMonitor.PollIntervalMs = Math.Clamp(settings.HardwareMonitor.PollIntervalMs, 1000, 5000);
+        settings.HardwareMonitor.PollIntervalMs = Math.Clamp(settings.HardwareMonitor.PollIntervalMs, MinPollIntervalMs, MaxPollIntervalMs);
         if (settings.HardwareMonitor.BackgroundPollIntervalMs < 0)
         {
             settings.HardwareMonitor.BackgroundPollIntervalMs = 0;
         }
-        else if (settings.HardwareMonitor.BackgroundPollIntervalMs > 0 && settings.HardwareMonitor.BackgroundPollIntervalMs < 5000)
+        else if (settings.HardwareMonitor.BackgroundPollIntervalMs > 0 && settings.HardwareMonitor.BackgroundPollIntervalMs < MinBackgroundPollIntervalMs)
         {
-            settings.HardwareMonitor.BackgroundPollIntervalMs = 5000;
+            settings.HardwareMonitor.BackgroundPollIntervalMs = MinBackgroundPollIntervalMs;
         }
 
-        settings.Widget.PopoverAutoCloseSeconds = Math.Max(3, settings.Widget.PopoverAutoCloseSeconds);
+        settings.Widget.PopoverAutoCloseSeconds = Math.Max(MinPopoverAutoCloseSeconds, settings.Widget.PopoverAutoCloseSeconds);
 
         settings.Security.AllowedTools = (settings.Security.AllowedTools ?? new List<string>()).Where(tool => !string.IsNullOrWhiteSpace(tool))
                                                                                                 .Select(tool => tool.Trim())

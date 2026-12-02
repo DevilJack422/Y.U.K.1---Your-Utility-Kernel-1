@@ -1,3 +1,5 @@
+using YUK1.Constants;
+
 namespace YUK1.Models;
 
 public enum PixelMood
@@ -15,16 +17,11 @@ public class PixelFrame
     public bool[,] Pixels { get; }
     public string ColorResourceKey { get; set; }
 
-    public PixelFrame(int size = 16, string colorResourceKey = "MoonlightBlueBrush")
+    public PixelFrame(int size = AppConstants.Led.GridSize, string colorResourceKey = AppConstants.ThemeKeys.MoonlightBlue)
     {
         Size = size;
         ColorResourceKey = colorResourceKey;
         Pixels = new bool[size, size];
     }
-
-}
-
-public class PixelExpression
-{
 
 }

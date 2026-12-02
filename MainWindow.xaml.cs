@@ -10,6 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using YUK1.Constants;
 using YUK1.Services;
 
 namespace YUK1;
@@ -104,8 +105,8 @@ public partial class MainWindow : Window
 
     private static string FormatSpeed(double bytesPerSec)
     {
-        var kb = bytesPerSec / 1024;
-        if (kb >= 1024) return $"{kb / 1024.0:0.1} MB/s";
+        var kb = bytesPerSec / AppConstants.Unit.BytesPerKilobyte;
+        if (kb >= AppConstants.Unit.BytesPerKilobyte) return $"{kb / AppConstants.Unit.BytesPerKilobyte:0.1} MB/s";
         else return $"{kb:0} KB/s";
     }
 }

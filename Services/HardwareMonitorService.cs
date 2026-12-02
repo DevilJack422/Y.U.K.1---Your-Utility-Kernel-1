@@ -2,12 +2,18 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.NetworkInformation;
 using Hardware.Info;
+using YUK1.Constants;
 using YUK1.Models;
 
 namespace YUK1.Services;
 
-public class HardwareMonitorService : IHardwareMonitorService
+public class HardwareMonitorService : DisposableServiceBase, IHardwareMonitorService
 {
+    private const double MinPercent = 0.0;
+    private const double MaxPercent = 100.0;
+    private const double MinNetworkSampleSeconds = 0.05;
+    private const int GpuCounterRefreshInterval = 10;
+
     private readonly HardwareInfo _hardwareInfo = new HardwareInfo();
     private readonly Stopwatch _netStopwatch = new();
 
@@ -55,15 +61,10 @@ public class HardwareMonitorService : IHardwareMonitorService
         return metric;
     }
 
-    public void Dispose()
+    protected override void ReleaseResources()
     {
         _cpuCounter?.Dispose();
-        foreach (var gpu in _gpuCounters)
-        {
-            gpu?.Dispose();
-        }
-        _gpuCounters.Clear();
-
+        DisposeGpuCounter();
     }
 
     private double ReadCpuUsage()
@@ -73,8 +74,7 @@ public class HardwareMonitorService : IHardwareMonitorService
         try
         {
             double cpuNextValue = _cpuCounter.NextValue();
-            cpuNextValue = Math.Clamp(cpuNextValue, 0, 100);
-            return cpuNextValue;
+            return ClampPercent(cpuNextValue);
         }
         catch
         {
@@ -92,10 +92,8 @@ public class HardwareMonitorService : IHardwareMonitorService
         var available = _hardwareInfo.MemoryStatus.AvailablePhysical;
         if (total == 0) return 0f;
 
-        double ramUsed = (total - available) * 100.0 / total;
-        ramUsed = Math.Clamp(ramUsed, 0, 100);
-
-        return ramUsed;
+        double ramUsed = (total - available) * MaxPercent / total;
+        return ClampPercent(ramUsed);
     }
 
     private (double UsedGb, double TotalGb) ReadStorageUsage()
@@ -112,7 +110,7 @@ public class HardwareMonitorService : IHardwareMonitorService
             }
         }
 
-        const double bytesPerGb = 1024.0 * 1024.0 * 1024.0;
+        const double bytesPerGb = AppConstants.Unit.BytesPerGigabyte;
         double totalGb = totalBytes / bytesPerGb;
         double freeGb = freeBytes / bytesPerGb;
         double usedGb = totalGb - freeGb;
@@ -131,17 +129,15 @@ public class HardwareMonitorService : IHardwareMonitorService
             catch { }
         }
 
-        totalGpu = Math.Clamp(totalGpu, 0, 100);
-        return totalGpu;
+        return ClampPercent(totalGpu);
     }
 
     private void RefreshGpuCountersIfNeed()
     {
-        if ((DateTime.UtcNow - _lastGpuRefreshTime).TotalSeconds < 10) return;
+        if ((DateTime.UtcNow - _lastGpuRefreshTime).TotalSeconds < GpuCounterRefreshInterval) return;
         _lastGpuRefreshTime = DateTime.UtcNow;
 
-        foreach (var counter in _gpuCounters) { counter.Dispose(); }
-        _gpuCounters.Clear();
+        DisposeGpuCounter();
 
         try
         {
@@ -172,7 +168,7 @@ public class HardwareMonitorService : IHardwareMonitorService
         double uploadBps = 0;
         double downloadBps = 0;
 
-        if (elapsedSeconds > 0.05 && currentSent >= _lastBytesSent && currentReceived >= _lastBytesReceived)
+        if (elapsedSeconds > MinNetworkSampleSeconds && currentSent >= _lastBytesSent && currentReceived >= _lastBytesReceived)
         {
             uploadBps = (currentSent - _lastBytesSent) / elapsedSeconds;
             downloadBps = (currentReceived - _lastBytesReceived) / elapsedSeconds;
@@ -206,5 +202,13 @@ public class HardwareMonitorService : IHardwareMonitorService
         }
 
         return (totalSent, totalReceived);
+    }
+
+    private static double ClampPercent(double value) => Math.Clamp(value, MinPercent, MaxPercent);
+
+    private void DisposeGpuCounter()
+    {
+        foreach (var counter in _gpuCounters) { counter.Dispose(); }
+        _gpuCounters.Clear();  
     }
 }

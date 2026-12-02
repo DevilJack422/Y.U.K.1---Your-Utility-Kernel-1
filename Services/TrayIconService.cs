@@ -5,7 +5,7 @@ using H.NotifyIcon;
 
 namespace YUK1.Services;
 
-public class TrayIconService : ITrayIconService
+public class TrayIconService : DisposableServiceBase, ITrayIconService
 {
     private TaskbarIcon? _trayIcon;
     private Action? _onToggleWidget;
@@ -46,7 +46,7 @@ public class TrayIconService : ITrayIconService
         _trayIcon.ForceCreate();
     }
 
-    public void Dispose()
+    protected override void ReleaseResources()
     {
         if (_trayIcon != null)
         {

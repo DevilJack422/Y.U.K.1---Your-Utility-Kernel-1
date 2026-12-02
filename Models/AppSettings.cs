@@ -1,3 +1,5 @@
+using YUK1.Constants;
+
 namespace YUK1.Models;
 
 public class AppSettings
@@ -10,22 +12,22 @@ public class AppSettings
 
 public class OllamaSettings
 {
-    public string BaseUrl { get; set; } = "http://localhost:11434";
-    public string ModelName { get; set; } = "qwen2.5:3b";
-    public string KeepAlive { get; set; } = "5m";
-    public int TimeoutSeconds { get; set; } = 60; 
+    public string BaseUrl { get; set; } = AppConstants.Defaults.OllamaBaseUrl;
+    public string ModelName { get; set; } = AppConstants.Defaults.OllamaModel;
+    public string KeepAlive { get; set; } = AppConstants.Defaults.OllamaKeepAlive;
+    public int TimeoutSeconds { get; set; } = AppConstants.Defaults.OllamaTimeoutSeconds; 
 }
 
 public class HardwareMonitorSettings
 {
-    public int PollIntervalMs { get; set; } = 1500;
-    public int BackgroundPollIntervalMs { get; set; } = 5000;
+    public int PollIntervalMs { get; set; } = AppConstants.Defaults.HardwarePollIntervalMs;
+    public int BackgroundPollIntervalMs { get; set; } = AppConstants.Defaults.HardwareBackgroundPollMs;
 }
 
 public class WidgetSettings
 {
-    public string Hotkey { get; set; } = "Alt+Space";
-    public int PopoverAutoCloseSeconds { get; set; } = 10;
+    public string Hotkey { get; set; } = AppConstants.Defaults.Hotkey;
+    public int PopoverAutoCloseSeconds { get; set; } = AppConstants.Defaults.PopoverAutoCloseSeconds;
     public bool AutoStartWithWindows { get; set; } = true;
 }
 

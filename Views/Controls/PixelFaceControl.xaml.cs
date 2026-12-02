@@ -4,30 +4,38 @@ using System.Windows.Threading;
 using System.Windows.Media;
 using YUK1.Models;
 using YUK1.Services;
+using YUK1.Constants;
 
 namespace YUK1.Views.Controls;
 
 public partial class PixelFaceControl : UserControl
 {
+    private const int AnimationIntervalMs = 100;
+    private const int BlinkCycleTicks = 40;
+    private const int BlinkDurationTicks = 2;
+    private const int ThinkingAnimationDivisor = 4;
+    private const double LedCellMargin = 1;
+    private const double LedCellCornerRadius = 1.5;
+
     private readonly IPixelExpressionEngine _engine = new PixelExpressionEngine();
-    private readonly Border[,] _cells = new Border[16, 16];
+    private readonly Border[,] _cells = new Border[AppConstants.Led.GridSize, AppConstants.Led.GridSize];
     private readonly DispatcherTimer _timer;
 
     private PixelMood _currentMood;
-    private int _tickCount;
     private Brush _offBrush;
+    private int _tickCount;
 
     public PixelFaceControl()
     {
         InitializeComponent();
 
-        _offBrush = TryFindResource("LedPixelOffBrush") as Brush ?? Brushes.Transparent;
+        _offBrush = TryFindResource(AppConstants.ThemeKeys.LedPixelOff) as Brush ?? Brushes.Transparent;
 
         InitializeLedGrid();
 
         _timer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(100)
+            Interval = TimeSpan.FromMilliseconds(AnimationIntervalMs)
         };
         _timer.Tick += OnTimerTick;
 
@@ -45,15 +53,15 @@ public partial class PixelFaceControl : UserControl
     private void InitializeLedGrid()
     {
         LedGrid.Children.Clear();
-        for (int r = 0; r < 16; r++)
+        for (int r = 0; r < AppConstants.Led.GridSize; r++)
         {
-            for (int c = 0; c < 16; c++)
+            for (int c = 0; c < AppConstants.Led.GridSize; c++)
             {
                 var cell = new Border
                 {
                     Background = _offBrush,
-                    Margin = new Thickness(1),
-                    CornerRadius = new CornerRadius(1.5)
+                    Margin = new Thickness(LedCellMargin),
+                    CornerRadius = new CornerRadius(LedCellCornerRadius)
                 };
 
                 _cells[r, c] = cell;
@@ -71,7 +79,7 @@ public partial class PixelFaceControl : UserControl
     private void OnTimerTick(object? sender, EventArgs e)
     {
         _tickCount++;
-        bool isBlinking = (_tickCount % 40) < 2;
+        bool isBlinking = (_tickCount % BlinkCycleTicks) < BlinkDurationTicks;
 
         int offsetX = 0;
         int offsetY = 0;
@@ -93,7 +101,7 @@ public partial class PixelFaceControl : UserControl
             
         }
 
-        var frame = _engine.BuildFrame(_currentMood, offsetX, offsetY, isBlinking, _tickCount / 4);
+        var frame = _engine.BuildFrame(_currentMood, offsetX, offsetY, isBlinking, _tickCount / ThinkingAnimationDivisor);
         RenderFrame(frame);
     }
 
@@ -101,9 +109,9 @@ public partial class PixelFaceControl : UserControl
     {
         var onBrush = TryFindResource(frame.ColorResourceKey) as Brush ?? Brushes.LightBlue;
 
-        for (int r = 0; r < 16; r++)
+        for (int r = 0; r < AppConstants.Led.GridSize; r++)
         {
-            for (int c = 0; c < 16; c++)
+            for (int c = 0; c < AppConstants.Led.GridSize; c++)
             {
                 var targetBrush = frame.Pixels[r, c] ? onBrush : _offBrush;
                 if (_cells[r, c].Background != targetBrush)
