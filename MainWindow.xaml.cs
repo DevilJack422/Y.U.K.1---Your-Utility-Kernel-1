@@ -9,6 +9,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
+using YUK1.Services;
 
 namespace YUK1;
 
@@ -17,6 +19,10 @@ namespace YUK1;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private IHardwareMonitorService? _hardwareMonitor;
+    private DispatcherTimer? _hardwareTimer;
+
+    private bool _isPollingHardware;
     private bool _allowedClose;
 
     public MainWindow()
@@ -39,8 +45,18 @@ public partial class MainWindow : Window
             return;
         }
         Hide();
+    }
 
+    public void AttachHardwareMonitor(IHardwareMonitorService monitor, int pollIntervalMs)
+    {
+        _hardwareMonitor = monitor;
 
+        _hardwareTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(pollIntervalMs) };
+
+        IsVisibleChanged += OnWindowVisibilityChanged;
+
+        _hardwareTimer.Tick += OnHardwareTimerTick;
+        if (IsVisible) _hardwareTimer.Start();
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -56,5 +72,40 @@ public partial class MainWindow : Window
     private void WidgetRoot_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Left) DragMove();
+    }
+
+    private void OnWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsVisible) _hardwareTimer?.Start();
+        else _hardwareTimer?.Stop();
+    }
+
+    private async void OnHardwareTimerTick(object? sender, EventArgs e)
+    {
+        if (_hardwareMonitor == null || _isPollingHardware) return;
+        _isPollingHardware = true;
+
+        try
+        {
+            var metrics = await Task.Run(() => _hardwareMonitor.GetSnapshot());
+
+            CpuValueText.Text = $"{metrics.CpuUsagePercent:0}%";
+            RamValueText.Text = $"{metrics.RamUsagePercent:0}%";
+            MemoryValueText.Text = $"{metrics.StorageUsedGb:0.0} GB";
+            GpuValueText.Text = $"{metrics.GpuUsagePercent:0}%";
+            NetUpValueText.Text = FormatSpeed(metrics.NetUploadBytesPerSec);
+            NetDownValueText.Text = FormatSpeed(metrics.NetDownloadBytesPerSec);
+        }
+        finally
+        {
+            _isPollingHardware = false;
+        }
+    }
+
+    private static string FormatSpeed(double bytesPerSec)
+    {
+        var kb = bytesPerSec / 1024;
+        if (kb >= 1024) return $"{kb / 1024.0:0.1} MB/s";
+        else return $"{kb:0} KB/s";
     }
 }

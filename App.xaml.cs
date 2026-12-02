@@ -14,6 +14,7 @@ public partial class App : Application
     private IStartupService? _startupService;
     private IHotkeyService? _hotkeyService;
     private ITrayIconService? _trayIconService;
+    private IHardwareMonitorService? _hardwareMonitorService;
     private MainWindow? _mainWindow;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -34,12 +35,16 @@ public partial class App : Application
 
         _trayIconService = new TrayIconService();
         _trayIconService.Initialize(_mainWindow.ToggleVisibility, _startupService.SetEnabled, _startupService.IsEnabled(), ExitApplication);
+
+        _hardwareMonitorService = new HardwareMonitorService();
+        _mainWindow.AttachHardwareMonitor(_hardwareMonitorService, setting.HardwareMonitor.PollIntervalMs);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _hotkeyService?.Dispose();
         _trayIconService?.Dispose();
+        _hardwareMonitorService?.Dispose();
         base.OnExit(e);
     }
 

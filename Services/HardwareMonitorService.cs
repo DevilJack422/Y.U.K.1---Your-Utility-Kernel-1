@@ -147,8 +147,8 @@ public class HardwareMonitorService : IHardwareMonitorService
         {
             if (PerformanceCounterCategory.Exists("GPU Engine"))
             {
-                var catelory = new PerformanceCounterCategory("GPU Engine");
-                foreach (string name in catelory.GetInstanceNames())
+                var category = new PerformanceCounterCategory("GPU Engine");
+                foreach (string name in category.GetInstanceNames())
                 {
                     if (name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase))
                     {
@@ -172,7 +172,7 @@ public class HardwareMonitorService : IHardwareMonitorService
         double uploadBps = 0;
         double downloadBps = 0;
 
-        if (elapsedSeconds > 0.05 && currentSent >= _lastBytesSent)
+        if (elapsedSeconds > 0.05 && currentSent >= _lastBytesSent && currentReceived >= _lastBytesReceived)
         {
             uploadBps = (currentSent - _lastBytesSent) / elapsedSeconds;
             downloadBps = (currentReceived - _lastBytesReceived) / elapsedSeconds;
