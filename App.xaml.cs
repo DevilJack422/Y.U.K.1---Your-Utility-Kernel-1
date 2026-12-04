@@ -38,6 +38,9 @@ public partial class App : Application
 
         _hardwareMonitorService = new HardwareMonitorService();
         _mainWindow.AttachHardwareMonitor(_hardwareMonitorService, setting.HardwareMonitor.PollIntervalMs);
+
+        var chatHistory = new ChatHistoryService();
+        _mainWindow.AttachChatService(chatHistory, setting.Widget.PopoverAutoCloseSeconds);
     }
 
     protected override void OnExit(ExitEventArgs e)

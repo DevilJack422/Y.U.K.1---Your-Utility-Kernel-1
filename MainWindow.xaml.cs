@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.CodeDom;
+using System.ComponentModel;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,8 +11,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Microsoft.VisualBasic.ApplicationServices;
 using YUK1.Constants;
+using YUK1.Models;
 using YUK1.Services;
+using YUK1.Views;
 
 namespace YUK1;
 
@@ -20,8 +24,13 @@ namespace YUK1;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const int DemoThinkingDelayMs = 600;
+    private const int HappyMoodResetDelayMs = 2000;
+
     private IHardwareMonitorService? _hardwareMonitor;
     private DispatcherTimer? _hardwareTimer;
+    private IChatHistoryService? _chatHistory;
+    private ResponsePopoverWindow? _popoverWindow;
 
     private bool _isPollingHardware;
     private bool _allowedClose;
@@ -34,6 +43,7 @@ public partial class MainWindow : Window
     public void PrepareForShutdown()
     {
         _allowedClose = true;
+        _popoverWindow?.Close();
     }
 
     public void ToggleVisibility()
@@ -46,6 +56,7 @@ public partial class MainWindow : Window
             return;
         }
         Hide();
+        _popoverWindow?.Hide();
     }
 
     public void AttachHardwareMonitor(IHardwareMonitorService monitor, int pollIntervalMs)
@@ -60,12 +71,22 @@ public partial class MainWindow : Window
         if (IsVisible) _hardwareTimer.Start();
     }
 
+    public void AttachChatService(IChatHistoryService chatHistory, int popoverAutoCloseSeconds)
+    {
+        _chatHistory = chatHistory;
+        ChatHistoryPanel.BindMessages(chatHistory.Messages);
+
+        _popoverWindow = new ResponsePopoverWindow(popoverAutoCloseSeconds);
+        LocationChanged += OnLocationChanged;
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         if (!_allowedClose)
         {
             e.Cancel = true;
             Hide();
+            _popoverWindow?.Hide();
         }
         base.OnClosing(e);
     }
@@ -73,6 +94,43 @@ public partial class MainWindow : Window
     private void WidgetRoot_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Left) DragMove();
+    }
+
+    private void ChatHistoryToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        ChatHistoryPanel.Visibility = ChatHistoryToggleButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+                        
+    private async void SendButton_Click(object sender, RoutedEventArgs e) => await SubmitUserMessageAsync();
+
+    private async void ChatInputBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            await SubmitUserMessageAsync();
+        }
+    }
+
+    private async Task SubmitUserMessageAsync()
+    {
+        string userText = ChatInputBox.Text.Trim();
+        if (string.IsNullOrEmpty(userText)) return;
+        ChatInputBox.Clear();
+
+        _chatHistory?.AddMessage(ChatRole.User, userText);
+
+        PixelFace.SetMood(PixelMood.Thinking);
+        await Task.Delay(DemoThinkingDelayMs);
+
+        string demoRely = $"Command taken: \"{userText}\". (Ready to attach Ollama in Session 6!)";
+        _chatHistory?.AddMessage(ChatRole.Assistant, demoRely);
+
+        _popoverWindow?.ShowResponse(this, demoRely);
+
+        PixelFace.SetMood(PixelMood.Happy);
+        await Task.Delay(HappyMoodResetDelayMs);
+        PixelFace.SetMood(PixelMood.Idle);
     }
 
     private void OnWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -101,6 +159,11 @@ public partial class MainWindow : Window
         {
             _isPollingHardware = false;
         }
+    }
+
+    private void OnLocationChanged(object? sender, EventArgs e)
+    {
+        _popoverWindow?.UpdatePositionNear(this);
     }
 
     private static string FormatSpeed(double bytesPerSec)

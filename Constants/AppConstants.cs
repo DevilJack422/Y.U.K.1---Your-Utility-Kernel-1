@@ -36,4 +36,14 @@ public static class AppConstants
         public const string Danger = "DangerBrush";
         public const string LedPixelOff = "LedPixelOffBrush";
     }
+
+    public static class Chat
+    {
+        public const int MaxHistoryMessages = 50; // Limit 50 messages in RAM
+    }
+
+    public static class Popover
+    {
+        public const double GapFromWidget = 8.0; // Gap between widget and popover
+    }
 }

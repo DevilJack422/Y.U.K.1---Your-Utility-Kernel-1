@@ -40,7 +40,8 @@
                               VerticalAlignment="Top"
                               Panel.ZIndex="10"
                               ToolTip="Chat History"
-                              Style="{StaticResource IconToggleButtonStyle}">
+                              Style="{StaticResource IconToggleButtonStyle}"
+                              Click="ChatHistoryToggleButton_Click">
                     <Path Data="M3,5 H13 M3,8 H11 M3,11 H9"
                           Width="14"
                           Height="14"
@@ -124,6 +125,14 @@
                     </Border>
                 </UniformGrid>
 
+                <controls:ChatHistoryOverlay x:Name="ChatHistoryPanel"
+                                            Grid.Row="0"
+                                            Grid.RowSpan="2"
+                                            Margin="0,34,0,14"
+                                            MaxHeight="240"
+                                            Panel.ZIndex="5"
+                                            Visibility="Collapsed"/>
+
                 <!-- =====================================================
                      4. PHẦN DƯỚI CÙNG: THANH NHẬP LIỆU BO TRÒN (PILL BAR)
                      ===================================================== -->
@@ -142,7 +151,8 @@
 
                         <TextBox x:Name="ChatInputBox"
                                  Grid.Column="0"
-                                 Style="{StaticResource PillTextBoxStyle}"/>
+                                 Style="{StaticResource PillTextBoxStyle}"
+                                 KeyDown="ChatInputBox_KeyDown"/>
 
                         <Button x:Name="SendButton"
                                 Grid.Column="1"
@@ -150,7 +160,8 @@
                                 Height="28"
                                 Cursor="Hand"
                                 Background="{StaticResource SlateBrush}"
-                                BorderThickness="0">
+                                BorderThickness="0"
+                                Click="SendButton_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="BtnBorder"
