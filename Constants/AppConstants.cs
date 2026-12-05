@@ -46,4 +46,17 @@ public static class AppConstants
     {
         public const double GapFromWidget = 8.0; // Gap between widget and popover
     }
+
+    public static class Tools
+    {
+        public const string GetSummary = "GetSummary";
+        public const string OpenApp = "OpenApp";
+        public const string ToggleDarkMode = "ToggleDarkMode";
+    }
+
+    public static class OllamaEndPoint
+    {
+        public const string Tags = "/api/tags";
+        public const string Chat = "/api/chat";
+    }
 }

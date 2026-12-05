@@ -35,4 +35,5 @@ public class SecuritySettings
 {
     public List<string> AllowedTools { get; set; } = new();
     public bool RequireConfirmation { get; set; } = true;
-}
+    public Dictionary<string, string> AllowedApps { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+ }

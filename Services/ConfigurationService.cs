@@ -65,5 +65,7 @@ public class ConfigurationService : IConfigurationService
                                                                                                 .Select(tool => tool.Trim())
                                                                                                 .Distinct(StringComparer.OrdinalIgnoreCase)
                                                                                                 .ToList();
+        settings.Security.AllowedApps = (settings.Security.AllowedApps ?? new Dictionary<string, string>()).Where(app => !string.IsNullOrWhiteSpace(app.Key) && !string.IsNullOrWhiteSpace(app.Value))
+                                                                                                            .ToDictionary(app => app.Key.Trim(), app => app.Value.Trim(), StringComparer.OrdinalIgnoreCase);
     }
 }
