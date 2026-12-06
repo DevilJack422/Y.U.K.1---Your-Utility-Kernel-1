@@ -5,8 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
+using System.Windows.Forms.VisualStyles;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
@@ -25,12 +27,15 @@ namespace YUK1;
 public partial class MainWindow : Window
 {
     private const int DemoThinkingDelayMs = 600;
-    private const int HappyMoodResetDelayMs = 2000;
+    private const int MoodResetDelayMs = 2000;
+    private const int StartupWarningDelayMs = 3000;
 
     private IHardwareMonitorService? _hardwareMonitor;
     private DispatcherTimer? _hardwareTimer;
     private IChatHistoryService? _chatHistory;
     private ResponsePopoverWindow? _popoverWindow;
+    private IOllamaClient? _ollamaClient;
+    private ICommandSecurityGuard? _securityGuard;
 
     private bool _isPollingHardware;
     private bool _allowedClose;
@@ -59,6 +64,21 @@ public partial class MainWindow : Window
         _popoverWindow?.Hide();
     }
 
+    public async Task CheckAiConnectionOnStartupAsync()
+    {
+        if (_ollamaClient == null) return;
+
+        bool ok = await _ollamaClient.CheckHealthAsync();
+        if (!ok)
+        {
+            PixelFace.SetMood(PixelMood.Warning);
+            _popoverWindow?.ShowResponse(this, "Ollama is not running at localhost:11434!");
+            _chatHistory?.AddMessage(ChatRole.System, "Ollama is not running at localhost:11434!");
+            await Task.Delay(StartupWarningDelayMs);
+            PixelFace.SetMood(PixelMood.Idle);
+        }
+    }
+
     public void AttachHardwareMonitor(IHardwareMonitorService monitor, int pollIntervalMs)
     {
         _hardwareMonitor = monitor;
@@ -71,10 +91,13 @@ public partial class MainWindow : Window
         if (IsVisible) _hardwareTimer.Start();
     }
 
-    public void AttachChatService(IChatHistoryService chatHistory, int popoverAutoCloseSeconds)
+    public void AttachChatService(IChatHistoryService chatHistory, int popoverAutoCloseSeconds, IOllamaClient ollamaClient, ICommandSecurityGuard securityGuard)
     {
         _chatHistory = chatHistory;
         ChatHistoryPanel.BindMessages(chatHistory.Messages);
+        _ollamaClient = ollamaClient;
+        _securityGuard = securityGuard;
+
 
         _popoverWindow = new ResponsePopoverWindow(popoverAutoCloseSeconds);
         LocationChanged += OnLocationChanged;
@@ -100,7 +123,7 @@ public partial class MainWindow : Window
     {
         ChatHistoryPanel.Visibility = ChatHistoryToggleButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
-                        
+
     private async void SendButton_Click(object sender, RoutedEventArgs e) => await SubmitUserMessageAsync();
 
     private async void ChatInputBox_KeyDown(object sender, KeyEventArgs e)
@@ -114,23 +137,38 @@ public partial class MainWindow : Window
 
     private async Task SubmitUserMessageAsync()
     {
+        if (_ollamaClient == null || _chatHistory == null) return;
+
         string userText = ChatInputBox.Text.Trim();
         if (string.IsNullOrEmpty(userText)) return;
         ChatInputBox.Clear();
 
-        _chatHistory?.AddMessage(ChatRole.User, userText);
+        _chatHistory.AddMessage(ChatRole.User, userText);
 
         PixelFace.SetMood(PixelMood.Thinking);
-        await Task.Delay(DemoThinkingDelayMs);
 
-        string demoRely = $"Command taken: \"{userText}\". (Ready to attach Ollama in Session 6!)";
-        _chatHistory?.AddMessage(ChatRole.Assistant, demoRely);
+        var reply = await _ollamaClient.SendChatAsync(_chatHistory.Messages);
+        if (reply.IsError == true)
+        {
+            _popoverWindow?.ShowResponse(this, reply.Text);
 
-        _popoverWindow?.ShowResponse(this, demoRely);
+            PixelFace.SetMood(PixelMood.Error);
+            await Task.Delay(MoodResetDelayMs);
+            PixelFace.SetMood(PixelMood.Idle);
+        }
+        else if (reply.PendingTool != null)
+        {
+            await HandleToolCallAsync(reply.PendingTool);
+        }
+        else
+        {
+            _chatHistory?.AddMessage(ChatRole.Assistant, reply.Text);
+            _popoverWindow?.ShowResponse(this, reply.Text);
 
-        PixelFace.SetMood(PixelMood.Happy);
-        await Task.Delay(HappyMoodResetDelayMs);
-        PixelFace.SetMood(PixelMood.Idle);
+            PixelFace.SetMood(PixelMood.Happy);
+            await Task.Delay(MoodResetDelayMs);
+            PixelFace.SetMood(PixelMood.Idle);
+        }
     }
 
     private void OnWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -171,5 +209,56 @@ public partial class MainWindow : Window
         var kb = bytesPerSec / AppConstants.Unit.BytesPerKilobyte;
         if (kb >= AppConstants.Unit.BytesPerKilobyte) return $"{kb / AppConstants.Unit.BytesPerKilobyte:0.1} MB/s";
         else return $"{kb:0} KB/s";
+    }
+
+    private async Task HandleToolCallAsync(ToolCallRequest tool)
+    {
+        if (_securityGuard == null) return;
+
+        if (!_securityGuard.IsToolAllowed(tool.ToolName))
+        {
+            _popoverWindow?.ShowResponse(this, $"{tool.ToolName} is not on the AllowedTool list!");
+
+            PixelFace.SetMood(PixelMood.Warning);
+            await Task.Delay(MoodResetDelayMs);
+            PixelFace.SetMood(PixelMood.Idle);
+
+            return;
+        }
+        else if (_securityGuard.RequiresConfirmation(tool.ToolName))
+        {
+            _popoverWindow?.ShowConfirmation(this,
+                                            "YUK1 wants to execute command",
+                                            _securityGuard.BuildActionSummary(tool),
+                                            onConfirm: async () =>  await ExecuteApprovedTool(tool),
+                                            onCancel: CancelToolRequest);
+            PixelFace.SetMood(PixelMood.Warning);
+            await Task.Delay(MoodResetDelayMs);
+            PixelFace.SetMood(PixelMood.Idle);
+        }
+        else
+        {
+            await ExecuteApprovedTool(tool);
+            PixelFace.SetMood(PixelMood.Idle);
+        }
+    }
+
+    private async Task ExecuteApprovedTool(ToolCallRequest tool)
+    {
+        string result = _securityGuard!.ExecuteSafeTool(tool);
+
+        _chatHistory?.AddMessage(ChatRole.Assistant, result);
+        _popoverWindow?.ShowResponse(this, result);
+
+        PixelFace.SetMood(PixelMood.Happy);
+        await Task.Delay(MoodResetDelayMs);
+        PixelFace.SetMood(PixelMood.Idle);
+    }
+
+    private void CancelToolRequest()
+    {
+        _chatHistory?.AddMessage(ChatRole.Assistant, "Canceled executed command!");
+        _popoverWindow?.ShowResponse(this, "Canceled executed command!");
+        PixelFace.SetMood(PixelMood.Idle);
     }
 }

@@ -16,6 +16,8 @@ public partial class App : Application
     private ITrayIconService? _trayIconService;
     private IHardwareMonitorService? _hardwareMonitorService;
     private MainWindow? _mainWindow;
+    private IOllamaClient? _ollamaClient;
+    private ICommandSecurityGuard? _securityGuard;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -39,8 +41,12 @@ public partial class App : Application
         _hardwareMonitorService = new HardwareMonitorService();
         _mainWindow.AttachHardwareMonitor(_hardwareMonitorService, setting.HardwareMonitor.PollIntervalMs);
 
+        _ollamaClient = new OllamaClient(_configService);
+        _securityGuard = new CommandSecurityGuard(_configService, _hardwareMonitorService);
+
         var chatHistory = new ChatHistoryService();
-        _mainWindow.AttachChatService(chatHistory, setting.Widget.PopoverAutoCloseSeconds);
+        _mainWindow.AttachChatService(chatHistory, setting.Widget.PopoverAutoCloseSeconds, _ollamaClient, _securityGuard);
+        _ = _mainWindow.CheckAiConnectionOnStartupAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -48,6 +54,7 @@ public partial class App : Application
         _hotkeyService?.Dispose();
         _trayIconService?.Dispose();
         _hardwareMonitorService?.Dispose();
+        _ollamaClient?.Dispose();
         base.OnExit(e);
     }
 

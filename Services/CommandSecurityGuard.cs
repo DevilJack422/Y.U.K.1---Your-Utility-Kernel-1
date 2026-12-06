@@ -61,18 +61,15 @@ public class CommandSecurityGuard : ICommandSecurityGuard
 
         if (string.Equals(request.ToolName, AppConstants.Tools.GetSummary, StringComparison.OrdinalIgnoreCase))
         {
-            BuildHardwareSummary();
-            return "System monitor summary completed.";
+            return BuildHardwareSummary();
         }
         else if (string.Equals(request.ToolName, AppConstants.Tools.OpenApp, StringComparison.OrdinalIgnoreCase))
         {
-            OpenWhitelistedApp(request.Argument);
-            return string.Empty;
+            return OpenWhitelistedApp(request.Argument);
         }
         else if (string.Equals(request.ToolName, AppConstants.Tools.ToggleDarkMode, StringComparison.OrdinalIgnoreCase))
         {
-            ToggleWindowsDarkMode();
-            return string.Empty;
+            return ToggleWindowsDarkMode();
         }
 
         return $"{request.Argument} is not supported!";
@@ -82,9 +79,9 @@ public class CommandSecurityGuard : ICommandSecurityGuard
     {
         var monitor = _hardwareMonitor.GetSnapshot();
 
-        return $"CPU: {monitor.CpuUsagePercent:0}% |" +
-                $"RAM: {monitor.RamUsagePercent:0}% |" +
-                $"GPU: {monitor.GpuUsagePercent:0}% |" +
+        return $"CPU: {monitor.CpuUsagePercent:0}% | " +
+                $"RAM: {monitor.RamUsagePercent:0}% | " +
+                $"GPU: {monitor.GpuUsagePercent:0}% | " +
                 $"Storge: {monitor.StorageUsedGb:0.0}/{monitor.StorageTotalGb:0} GB.";
     }
 
@@ -96,7 +93,8 @@ public class CommandSecurityGuard : ICommandSecurityGuard
             return $"{appName} is not in the safe list to opened!";
         else
         {
-            try { Process.Start(new ProcessStartInfo(targetExe) { UseShellExecute = true }); } catch {}
+            try { Process.Start(new ProcessStartInfo(targetExe) { UseShellExecute = true }); } 
+            catch { return $"Failed to open {appName}."; }
         }
         return $"Opened {appName}.";
     }
