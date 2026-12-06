@@ -71,7 +71,7 @@ public partial class MainWindow : Window
         bool ok = await _ollamaClient.CheckHealthAsync();
         if (!ok)
         {
-            PixelFace.SetMood(PixelMood.Warning);
+            PixelFace.SetMood(PixelMood.Error);
             _popoverWindow?.ShowResponse(this, "Ollama is not running at localhost:11434!");
             _chatHistory?.AddMessage(ChatRole.System, "Ollama is not running at localhost:11434!");
             await Task.Delay(StartupWarningDelayMs);

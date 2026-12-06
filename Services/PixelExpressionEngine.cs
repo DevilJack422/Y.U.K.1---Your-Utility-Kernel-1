@@ -33,7 +33,7 @@ public class PixelExpressionEngine : IPixelExpressionEngine
     private const int WarningCol = 7;
     private const int WarningStemTopRow = 3;
     private const int WarningStemHeight = 7;
-    private const int WarningDotTopRow = 11;
+    private const int WarningDotTopRow = 13;
     private const int WarningDotHeight = 2;
 
     // Error Expression
