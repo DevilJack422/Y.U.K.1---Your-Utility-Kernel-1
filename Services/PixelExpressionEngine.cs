@@ -10,7 +10,7 @@ public class PixelExpressionEngine : IPixelExpressionEngine
 
     // Idle Expression
     private const int IdleEyeBaseRow = 5;
-    private const int IdleLeftEyeCol = 4;
+    private const int IdleLeftEyeCol = 3;
     private const int IdleRightEyeCol = 10;
     private const int IdleBlinkRowOffset = 3;
     private const int IdleEyeHeight = 6;
@@ -112,6 +112,13 @@ public class PixelExpressionEngine : IPixelExpressionEngine
         {
             SetPixel(frame, topRow + r, leftCol);
             SetPixel(frame, topRow + r, leftCol + 1);
+            SetPixel(frame, topRow + r, leftCol + 2);
+        }
+        if (height > 1)
+        {
+            // Turn on two more pixels in middle col (leftCol + 1), one top and one botton
+            SetPixel(frame, topRow - 1, leftCol + 1);
+            SetPixel(frame, topRow + height, leftCol + 1);
         }
     }
 
