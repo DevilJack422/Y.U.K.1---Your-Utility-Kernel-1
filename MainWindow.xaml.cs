@@ -1,5 +1,6 @@
 ﻿using System.CodeDom;
 using System.ComponentModel;
+using System.Runtime;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -260,5 +261,15 @@ public partial class MainWindow : Window
         _chatHistory?.AddMessage(ChatRole.Assistant, "Canceled executed command!");
         _popoverWindow?.ShowResponse(this, "Canceled executed command!");
         PixelFace.SetMood(PixelMood.Idle);
+    }
+
+    private void HideAndTrimMemory()
+    {
+        Hide();
+        _popoverWindow?.Hide();
+        _hardwareMonitor?.TrimBackgroundResources();
+
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 }

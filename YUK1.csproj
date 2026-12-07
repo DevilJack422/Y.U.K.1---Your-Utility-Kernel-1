@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+    <ConserveMemory>9</ConserveMemory>
   </PropertyGroup>
 
   <ItemGroup>

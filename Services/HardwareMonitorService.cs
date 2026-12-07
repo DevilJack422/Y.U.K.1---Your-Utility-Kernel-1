@@ -12,7 +12,7 @@ public class HardwareMonitorService : DisposableServiceBase, IHardwareMonitorSer
     private const double MinPercent = 0.0;
     private const double MaxPercent = 100.0;
     private const double MinNetworkSampleSeconds = 0.05;
-    private const int GpuCounterRefreshInterval = 10;
+    private const int GpuCounterRefreshInterval = 60;
 
     private readonly HardwareInfo _hardwareInfo = new HardwareInfo();
     private readonly Stopwatch _netStopwatch = new();
@@ -59,6 +59,12 @@ public class HardwareMonitorService : DisposableServiceBase, IHardwareMonitorSer
         metric.NetDownloadBytesPerSec = downloadBps;
 
         return metric;
+    }
+
+    public void TrimBackgroundResources()
+    {
+        DisposeGpuCounter();
+        _lastGpuRefreshTime = DateTime.MinValue;
     }
 
     protected override void ReleaseResources()

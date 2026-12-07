@@ -1,6 +1,6 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using YUK1.Services;
 
 namespace YUK1;
@@ -22,6 +22,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         _configService = new ConfigurationService();
         var setting = _configService.Settings;
