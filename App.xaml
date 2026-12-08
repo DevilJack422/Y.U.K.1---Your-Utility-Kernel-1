@@ -5,7 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Themes/YukiTheme.xaml"/>
+                <ResourceDictionary Source="Resources/Themes/MidnightLavender.xaml"/>
+                <ResourceDictionary Source="Resources/Themes/YukiControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

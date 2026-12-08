@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="MidnightColor">#18130E</Color>
+    <Color x:Key="DeepNavyColor">#221A13</Color>
+    <Color x:Key="SlateColor">#2E2319</Color>
+    <Color x:Key="SoftSlateColor">#453425</Color>
+    <Color x:Key="MoonlightBlueColor">#FBBF24</Color>
+    <Color x:Key="LavenderColor">#FB923C</Color>
+    <Color x:Key="DreamLilacColor">#FDBA74</Color>
+    <Color x:Key="SuccessColor">#A3E635</Color>
+    <Color x:Key="WarningColor">#FDE047</Color>
+    <Color x:Key="DangerColor">#F87171</Color>
+    <Color x:Key="LedScreenBgColor">#0D0906</Color>
+    <Color x:Key="LedPixelOffColor">#1A130D</Color>
+    <Color x:Key="TextPrimaryColor">#FEF3C7</Color>
+    <Color x:Key="TextSecondaryColor">#D6B892</Color>
+    <Color x:Key="TextMutedColor">#8C7254</Color>
+
+    <SolidColorBrush x:Key="MidnightBrush" Color="{StaticResource MidnightColor}"/>
+    <SolidColorBrush x:Key="DeepNavyBrush" Color="{StaticResource DeepNavyColor}"/>
+    <SolidColorBrush x:Key="SlateBrush" Color="{StaticResource SlateColor}"/>
+    <SolidColorBrush x:Key="SoftSlateBrush" Color="{StaticResource SoftSlateColor}"/>
+    <SolidColorBrush x:Key="MoonlightBlueBrush" Color="{StaticResource MoonlightBlueColor}"/>
+    <SolidColorBrush x:Key="LavenderBrush" Color="{StaticResource LavenderColor}"/>
+    <SolidColorBrush x:Key="DreamLilacBrush" Color="{StaticResource DreamLilacColor}"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}"/>
+    <SolidColorBrush x:Key="LedScreenBgBrush" Color="{StaticResource LedScreenBgColor}"/>
+    <SolidColorBrush x:Key="LedPixelOffBrush" Color="{StaticResource LedPixelOffColor}"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}"/>
+
+    <DropShadowEffect x:Key="WidgetShadowEffect" Color="#000000" BlurRadius="24" ShadowDepth="4" Opacity="0.60"/>
+    <DropShadowEffect x:Key="AccentGlowEffect" Color="{StaticResource MoonlightBlueColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.45"/>
+    <DropShadowEffect x:Key="AiGlowEffect" Color="{StaticResource DreamLilacColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.40"/>
+</ResourceDictionary>

@@ -14,13 +14,13 @@
 
     <Grid Margin="12">
         <Border x:Name="PopoverRoot"
-                Background="{StaticResource DeepNavyBrush}"
-                BorderBrush="{StaticResource DreamLilacBrush}"
+                Background="{DynamicResource DeepNavyBrush}"
+                BorderBrush="{DynamicResource DreamLilacBrush}"
                 BorderThickness="1.2"
                 CornerRadius="16"
                 Padding="14,12"
                 Cursor="Hand"
-                Effect="{StaticResource AiGlowEffect}"
+                Effect="{DynamicResource AiGlowEffect}"
                 MouseLeftButtonDown="PopoverRoot_MouseLeftButtonDown">
 
             <StackPanel>
@@ -29,46 +29,46 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Ellipse Width="7"
                                  Height="7"
-                                 Fill="{StaticResource DreamLilacBrush}"
+                                 Fill="{DynamicResource DreamLilacBrush}"
                                  Margin="0,0,6,0"/>
                         <TextBlock Text="Y.U.K.1"
-                                   FontFamily="{StaticResource MonoFont}"
+                                   FontFamily="{DynamicResource MonoFont}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource DreamLilacBrush}"/>
+                                   Foreground="{DynamicResource DreamLilacBrush}"/>
                     </StackPanel>
 
                     <TextBlock Text="Close"
                                HorizontalAlignment="Right"
                                VerticalAlignment="Center"
-                               FontFamily="{StaticResource PrimaryFont}"
+                               FontFamily="{DynamicResource PrimaryFont}"
                                FontSize="9.5"
-                               Foreground="{StaticResource TextMutedBrush}"/>
+                               Foreground="{DynamicResource TextMutedBrush}"/>
                 </Grid>
 
                 <!-- Nội dung phản hồi của AI -->
                 <TextBlock x:Name="ResponseTextBlock"
                            TextWrapping="Wrap"
-                           FontFamily="{StaticResource PrimaryFont}"
+                           FontFamily="{DynamicResource PrimaryFont}"
                            FontSize="12.5"
                            LineHeight="18"
-                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
 
                 <!-- Khối xác nhận lệnh hệ thống (Human-in-the-loop, mặc định ẩn) -->
                 <Border x:Name="ConfirmationPanel"
                         Visibility="Collapsed"
                         Margin="0,10,0,0"
                         Padding="10,8"
-                        Background="{StaticResource SlateBrush}"
-                        BorderBrush="{StaticResource SoftSlateBrush}"
+                        Background="{DynamicResource SlateBrush}"
+                        BorderBrush="{DynamicResource SoftSlateBrush}"
                         BorderThickness="1"
                         CornerRadius="10">
                     <StackPanel>
                         <TextBlock x:Name="ActionSummaryText"
                                    TextWrapping="Wrap"
-                                   FontFamily="{StaticResource MonoFont}"
+                                   FontFamily="{DynamicResource MonoFont}"
                                    FontSize="11"
-                                   Foreground="{StaticResource WarningBrush}"
+                                   Foreground="{DynamicResource WarningBrush}"
                                    Margin="0,0,0,8"/>
 
                         <UniformGrid Columns="2">
@@ -77,8 +77,8 @@
                                     Height="26"
                                     Margin="0,0,4,0"
                                     Cursor="Hand"
-                                    Background="{StaticResource SuccessBrush}"
-                                    Foreground="{StaticResource MidnightBrush}"
+                                    Background="{DynamicResource SuccessBrush}"
+                                    Foreground="{DynamicResource MidnightBrush}"
                                     FontWeight="SemiBold"
                                     BorderThickness="0"
                                     Click="ConfirmButton_Click"/>
@@ -88,10 +88,10 @@
                                     Height="26"
                                     Margin="4,0,0,0"
                                     Cursor="Hand"
-                                    Background="{StaticResource SlateBrush}"
-                                    Foreground="{StaticResource DangerBrush}"
+                                    Background="{DynamicResource SlateBrush}"
+                                    Foreground="{DynamicResource DangerBrush}"
                                     FontWeight="SemiBold"
-                                    BorderBrush="{StaticResource DangerBrush}"
+                                    BorderBrush="{DynamicResource DangerBrush}"
                                     BorderThickness="1"
                                     Click="CancelButton_Click"/>
                         </UniformGrid>
