@@ -5,42 +5,45 @@ namespace YUK1.Services;
 
 public class PixelExpressionEngine : IPixelExpressionEngine
 {
-    private const int MaxEyeOffset = 2;
+    private const int MaxEyeOffset = 4;
     private const double DeadZoneRadius = 40.0f;
 
     // Idle Expression
-    private const int IdleEyeBaseRow = 5;
-    private const int IdleLeftEyeCol = 3;
-    private const int IdleRightEyeCol = 10;
-    private const int IdleBlinkRowOffset = 3;
-    private const int IdleEyeHeight = 6;
-    private const int BlinkEyeHeight = 1;
+    private const int IdleEyeWidth = 4;
+    private const int IdleEyeBaseRow = 10;
+    private const int IdleLeftEyeCol = 8;
+    private const int IdleRightEyeCol = 20;
+    private const int IdleBlinkRowOffset = 5;
+    private const int IdleEyeHeight = 12;
+    private const int BlinkEyeHeight = 2;
 
     // Thinking Expresion
     private const int ThinkingDotCount = 3;
-    private const int ThinkingDotStartCol = 3;
-    private const int ThinkingDotSpacing = 4;
-    private const int ThinkingDotActiveRow = 6;
-    private const int ThinkingDotIdleRow = 7;
-    private const int ThinkingDotSize = 2;
+    private const int ThinkingDotStartCol = 7;
+    private const int ThinkingDotSpacing = 7;
+    private const int ThinkingDotActiveRow = 11;
+    private const int ThinkingDotIdleRow = 14;
+    private const int ThinkingDotSize = 4;
 
     // Happy Expression
-    private const int HappyEyeBaseRow = 7;
-    private const int HappyLeftEyeCol = 3;
-    private const int HappyRightEyeCol = 10;
+    private const int HappyEyeWidth = 7;
+    private const int HappyEyeBaseRow = 14;
+    private const int HappyLeftEyeCol = 6;
+    private const int HappyRightEyeCol = 19;
 
     // Warning Expression
-    private const int WarningCol = 7;
-    private const int WarningStemTopRow = 3;
-    private const int WarningStemHeight = 7;
-    private const int WarningDotTopRow = 13;
-    private const int WarningDotHeight = 2;
+    private const int WarningCol = 14;
+    private const int WarningWidth = 4;
+    private const int WarningStemTopRow = 7;
+    private const int WarningStemHeight = 13;
+    private const int WarningDotTopRow = 21;
+    private const int WarningDotHeight = 4;
 
     // Error Expression
-    private const int ErrorEyeTopRow = 6;
-    private const int ErrorLeftEyeCol = 3;
-    private const int ErrorRightEyeCol = 9;
-    private const int ErrorCrossSize = 4;
+    private const int ErrorEyeTopRow = 12;
+    private const int ErrorLeftEyeCol = 6;
+    private const int ErrorRightEyeCol = 18;
+    private const int ErrorCrossSize = 8;
 
     public (int OffsetX, int OffsetY) CalculateEyeOffset(double cursorX, double cursorY, double faceCenterX, double faceCenterY)
     {
@@ -106,35 +109,49 @@ public class PixelExpressionEngine : IPixelExpressionEngine
             frame.Pixels[row, col] = true;
     }
 
-    private void DrawVerticalCapsuleEye(PixelFrame frame, int topRow, int leftCol, int height)
+    private void DrawRoundCapsule(PixelFrame frame, int topRow, int leftCol, int height, int width)
     {
         for (int r = 0; r < height; r++)
         {
-            SetPixel(frame, topRow + r, leftCol);
-            SetPixel(frame, topRow + r, leftCol + 1);
-            SetPixel(frame, topRow + r, leftCol + 2);
-        }
-        if (height > 1)
-        {
-            // Turn on two more pixels in middle col (leftCol + 1), one top and one botton
-            SetPixel(frame, topRow - 1, leftCol + 1);
-            SetPixel(frame, topRow + height, leftCol + 1);
+            for (int c = 0; c < width; c++)
+            {
+                if (height >= 4 && width >= 4)
+                {
+                    if ((r == 0 || r == height - 1) && (c == 0 || c == width - 1))
+                    {
+                        continue;
+                    }
+                }
+                SetPixel(frame, topRow + r, leftCol + c);
+            }
         }
     }
 
-    private void DrawHappyEye(PixelFrame frame, int baseRow, int col)
+    private void DrawHappyEye(PixelFrame frame, int baseRow, int leftCol)
     {
-        SetPixel(frame, baseRow, col + 1);
-        SetPixel(frame, baseRow + 1, col);
-        SetPixel(frame, baseRow + 1, col + 2);
+        for (int dx = 0; dx < HappyEyeWidth; dx++)
+        {
+            int dy = 0;
+            if (dx == 2 || dx == 3 || dx == 4) dy = 0;
+            else if (dx == 1 || dx == 5) dy = 1;
+            else if (dx == 0 || dx == 6) dy = 2;
+
+            SetPixel(frame, baseRow + dy, leftCol + dx);
+            SetPixel(frame, baseRow + dy + 1, leftCol + dx);
+        }
     }
 
-    private void DrawErrorEye(PixelFrame frame, int topRow, int col)
+    private void DrawErrorEye(PixelFrame frame, int topRow, int leftCol)
     {
-        for (int i = 0; i < ErrorCrossSize; i++)
+        for (int r = 0; r < ErrorCrossSize; r++)
         {
-            SetPixel(frame, topRow + i, col + i);
-            SetPixel(frame, topRow + i, col + (ErrorCrossSize - 1) - i);
+            for (int c = 0; c < ErrorCrossSize; c++)
+            {
+                if (Math.Abs(r - c) <= 1 || Math.Abs(r + c - (ErrorCrossSize - 1)) <= 1)
+                {
+                    SetPixel(frame, topRow + r, leftCol + c);
+                }
+            }
         }
     }
 
@@ -146,13 +163,13 @@ public class PixelExpressionEngine : IPixelExpressionEngine
 
         if (isBlinking)
         {
-            DrawVerticalCapsuleEye(frame, baseRow + IdleBlinkRowOffset, leftCol, BlinkEyeHeight);
-            DrawVerticalCapsuleEye(frame, baseRow + IdleBlinkRowOffset, rightCol, BlinkEyeHeight);
+            DrawRoundCapsule(frame, baseRow + IdleBlinkRowOffset, leftCol, BlinkEyeHeight, IdleEyeWidth);
+            DrawRoundCapsule(frame, baseRow + IdleBlinkRowOffset, rightCol, BlinkEyeHeight, IdleEyeWidth);
         }
         else
         {
-            DrawVerticalCapsuleEye(frame, baseRow, leftCol, IdleEyeHeight);
-            DrawVerticalCapsuleEye(frame, baseRow, rightCol, IdleEyeHeight);
+            DrawRoundCapsule(frame, baseRow, leftCol, IdleEyeHeight, IdleEyeWidth);
+            DrawRoundCapsule(frame, baseRow, rightCol, IdleEyeHeight, IdleEyeWidth);
         }
     }
 
@@ -163,7 +180,7 @@ public class PixelExpressionEngine : IPixelExpressionEngine
         {
             int col = ThinkingDotStartCol + i * ThinkingDotSpacing;
             int row = (i == activeDot) ? ThinkingDotActiveRow : ThinkingDotIdleRow;
-            DrawVerticalCapsuleEye(frame, row, col, ThinkingDotSize);
+            DrawRoundCapsule(frame, row, col, ThinkingDotSize, ThinkingDotSize);
         }
     }
 
@@ -179,8 +196,8 @@ public class PixelExpressionEngine : IPixelExpressionEngine
 
     private void DrawWarningFace(PixelFrame frame)
     {
-        DrawVerticalCapsuleEye(frame, WarningStemTopRow, WarningCol, WarningStemHeight);
-        DrawVerticalCapsuleEye(frame, WarningDotTopRow, WarningCol, WarningDotHeight);
+        DrawRoundCapsule(frame, WarningStemTopRow, WarningCol, WarningStemHeight, WarningWidth);
+        DrawRoundCapsule(frame, WarningDotTopRow, WarningCol, WarningDotHeight, WarningWidth);
     }
 
     private void DrawErrorFace(PixelFrame frame)

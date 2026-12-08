@@ -6,7 +6,7 @@ public static class AppConstants
 
     public static class Led
     {
-        public const int GridSize = 16;
+        public const int GridSize = 32;
     }
 
     public static class Unit

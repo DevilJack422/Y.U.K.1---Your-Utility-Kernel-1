@@ -28,7 +28,7 @@ namespace YUK1;
 public partial class MainWindow : Window
 {
     private const int DemoThinkingDelayMs = 600;
-    private const int MoodResetDelayMs = 2000;
+    private const int MoodResetDelayMs = 5000;
     private const int StartupWarningDelayMs = 3000;
 
     private IHardwareMonitorService? _hardwareMonitor;

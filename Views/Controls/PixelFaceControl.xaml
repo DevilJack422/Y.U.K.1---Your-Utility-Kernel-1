@@ -10,11 +10,11 @@
             <EllipseGeometry Center="70,70" RadiusX="68" RadiusY="68"/>
         </Grid.Clip>
 
-        <!-- Lưới LED Pixel Matrix 16 x 16 (các ô sẽ được tạo 1 lần duy nhất lúc khởi động) -->
+        <!-- Lưới LED Pixel Matrix 32 x 32 (các ô sẽ được tạo 1 lần duy nhất lúc khởi động) -->
         <UniformGrid x:Name="LedGrid"
-                     Rows="16"
-                     Columns="16"
-                     Margin="10"
+                     Rows="32"
+                     Columns="32"
+                     Margin="6"
                      HorizontalAlignment="Stretch"
                      VerticalAlignment="Stretch"/>
     </Grid>

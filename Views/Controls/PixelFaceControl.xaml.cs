@@ -14,8 +14,8 @@ public partial class PixelFaceControl : UserControl
     private const int BlinkCycleTicks = 40;
     private const int BlinkDurationTicks = 2;
     private const int ThinkingAnimationDivisor = 4;
-    private const double LedCellMargin = 1;
-    private const double LedCellCornerRadius = 1.5;
+    private const double LedCellMargin = 0.5;
+    private const double LedCellCornerRadius = 0.8;
 
     private readonly IPixelExpressionEngine _engine = new PixelExpressionEngine();
     private readonly Border[,] _cells = new Border[AppConstants.Led.GridSize, AppConstants.Led.GridSize];
