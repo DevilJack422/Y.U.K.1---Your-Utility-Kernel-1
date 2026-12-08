@@ -4,10 +4,10 @@
 
     <Border Padding="12,10"
             Background="{DynamicResource DeepNavyBrush}"
-            BorderBrush="{DynamicResource SoftSlateBursh}"
+            BorderBrush="{DynamicResource SoftSlateBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource CardCornerRadius}">
-        <ScrollViewer HorizontalScrollBarVisibility="Disable"
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- Tab title -->
@@ -19,7 +19,7 @@
                 <!-- SECTION 1: THEMES SELECTION TOOL (STAGE 2) -->
                 <TextBlock Text="Themes"
                            Style="{StaticResource MetricLabelStyle}"
-                           Margin="0,0,0,0,4"/>
+                           Margin="0,0,0,4"/>
                 <ComboBox x:Name="ThemeComboBox"
                           Height="28"
                           FontFamily="{StaticResource PrimaryFont}"
@@ -51,10 +51,10 @@
                              Style="{StaticResource SettingsInputStyle}"
                              Margin="0,0,4,0"/>
 
-                    <Button x:Name="BrownExeButton"
+                    <Button x:Name="BrowseExeButton"
                             Grid.Column="2"
                             Content="..."
-                            ToolTip="Brown file .exe from device"
+                            ToolTip="Browse file .exe from device"
                             Style="{StaticResource SmallActionButtonStyle}"/>
                 </Grid>
 

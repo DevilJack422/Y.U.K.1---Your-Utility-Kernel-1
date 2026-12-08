@@ -61,8 +61,7 @@ public partial class MainWindow : Window
             ChatInputBox.Focus();
             return;
         }
-        Hide();
-        _popoverWindow?.Hide();
+        HideAndTrimMemory();
     }
 
     public async Task CheckAiConnectionOnStartupAsync()
@@ -109,7 +108,8 @@ public partial class MainWindow : Window
         if (!_allowedClose)
         {
             e.Cancel = true;
-            HideAndTrimMemory();        }
+            HideAndTrimMemory();
+        }
         base.OnClosing(e);
     }
 
@@ -120,7 +120,51 @@ public partial class MainWindow : Window
 
     private void ChatHistoryToggleButton_Click(object sender, RoutedEventArgs e)
     {
-        ChatHistoryPanel.Visibility = ChatHistoryToggleButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        bool wantsOpen = ChatHistoryToggleButton.IsChecked == true;
+        SetOverlayState(false, wantsOpen);
+    }
+
+    private void SettingsToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool wantsOpen = SettingsToggleButton.IsChecked == true;
+        SetOverlayState(wantsOpen, false);
+    }
+
+    private void SetOverlayState(bool showSetting, bool showHistory)
+    {
+        SettingsToggleButton.IsChecked = showSetting;
+        ChatHistoryToggleButton.IsChecked = showHistory;
+
+        SettingsPanel.Visibility = showSetting ? Visibility.Visible : Visibility.Collapsed;
+        ChatHistoryPanel.Visibility = showHistory ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsVisible) _hardwareTimer?.Start();
+        else _hardwareTimer?.Stop();
+    }
+
+    private void OnLocationChanged(object? sender, EventArgs e)
+    {
+        _popoverWindow?.UpdatePositionNear(this);
+    }
+
+    private void CancelToolRequest()
+    {
+        _chatHistory?.AddMessage(ChatRole.Assistant, "Canceled executed command!");
+        _popoverWindow?.ShowResponse(this, "Canceled executed command!");
+        PixelFace.SetMood(PixelMood.Idle);
+    }
+
+    private void HideAndTrimMemory()
+    {
+        Hide();
+        _popoverWindow?.Hide();
+        _hardwareMonitor?.TrimBackgroundResources();
+
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
     private async void SendButton_Click(object sender, RoutedEventArgs e) => await SubmitUserMessageAsync();
@@ -131,6 +175,28 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             await SubmitUserMessageAsync();
+        }
+    }
+
+    private async void OnHardwareTimerTick(object? sender, EventArgs e)
+    {
+        if (_hardwareMonitor == null || _isPollingHardware) return;
+        _isPollingHardware = true;
+
+        try
+        {
+            var metrics = await Task.Run(() => _hardwareMonitor.GetSnapshot());
+
+            CpuValueText.Text = $"{metrics.CpuUsagePercent:0}%";
+            RamValueText.Text = $"{metrics.RamUsagePercent:0}%";
+            MemoryValueText.Text = $"{metrics.StorageUsedGb:0.0} GB";
+            GpuValueText.Text = $"{metrics.GpuUsagePercent:0}%";
+            NetUpValueText.Text = FormatSpeed(metrics.NetUploadBytesPerSec);
+            NetDownValueText.Text = FormatSpeed(metrics.NetDownloadBytesPerSec);
+        }
+        finally
+        {
+            _isPollingHardware = false;
         }
     }
 
@@ -170,46 +236,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnWindowVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        if (IsVisible) _hardwareTimer?.Start();
-        else _hardwareTimer?.Stop();
-    }
-
-    private async void OnHardwareTimerTick(object? sender, EventArgs e)
-    {
-        if (_hardwareMonitor == null || _isPollingHardware) return;
-        _isPollingHardware = true;
-
-        try
-        {
-            var metrics = await Task.Run(() => _hardwareMonitor.GetSnapshot());
-
-            CpuValueText.Text = $"{metrics.CpuUsagePercent:0}%";
-            RamValueText.Text = $"{metrics.RamUsagePercent:0}%";
-            MemoryValueText.Text = $"{metrics.StorageUsedGb:0.0} GB";
-            GpuValueText.Text = $"{metrics.GpuUsagePercent:0}%";
-            NetUpValueText.Text = FormatSpeed(metrics.NetUploadBytesPerSec);
-            NetDownValueText.Text = FormatSpeed(metrics.NetDownloadBytesPerSec);
-        }
-        finally
-        {
-            _isPollingHardware = false;
-        }
-    }
-
-    private void OnLocationChanged(object? sender, EventArgs e)
-    {
-        _popoverWindow?.UpdatePositionNear(this);
-    }
-
-    private static string FormatSpeed(double bytesPerSec)
-    {
-        var kb = bytesPerSec / AppConstants.Unit.BytesPerKilobyte;
-        if (kb >= AppConstants.Unit.BytesPerKilobyte) return $"{kb / AppConstants.Unit.BytesPerKilobyte:0.1} MB/s";
-        else return $"{kb:0} KB/s";
-    }
-
     private async Task HandleToolCallAsync(ToolCallRequest tool)
     {
         if (_securityGuard == null) return;
@@ -229,7 +255,7 @@ public partial class MainWindow : Window
             _popoverWindow?.ShowConfirmation(this,
                                             "YUK1 wants to execute command",
                                             _securityGuard.BuildActionSummary(tool),
-                                            onConfirm: async () =>  await ExecuteApprovedTool(tool),
+                                            onConfirm: async () => await ExecuteApprovedTool(tool),
                                             onCancel: CancelToolRequest);
             PixelFace.SetMood(PixelMood.Warning);
             await Task.Delay(MoodResetDelayMs);
@@ -254,20 +280,10 @@ public partial class MainWindow : Window
         PixelFace.SetMood(PixelMood.Idle);
     }
 
-    private void CancelToolRequest()
+    private static string FormatSpeed(double bytesPerSec)
     {
-        _chatHistory?.AddMessage(ChatRole.Assistant, "Canceled executed command!");
-        _popoverWindow?.ShowResponse(this, "Canceled executed command!");
-        PixelFace.SetMood(PixelMood.Idle);
-    }
-
-    private void HideAndTrimMemory()
-    {
-        Hide();
-        _popoverWindow?.Hide();
-        _hardwareMonitor?.TrimBackgroundResources();
-
-        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        var kb = bytesPerSec / AppConstants.Unit.BytesPerKilobyte;
+        if (kb >= AppConstants.Unit.BytesPerKilobyte) return $"{kb / AppConstants.Unit.BytesPerKilobyte:0.1} MB/s";
+        else return $"{kb:0} KB/s";
     }
 }
