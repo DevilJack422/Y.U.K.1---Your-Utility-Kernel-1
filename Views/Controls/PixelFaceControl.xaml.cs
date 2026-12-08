@@ -108,12 +108,13 @@ public partial class PixelFaceControl : UserControl
     private void RenderFrame(PixelFrame frame)
     {
         var onBrush = TryFindResource(frame.ColorResourceKey) as Brush ?? Brushes.LightBlue;
+        var offBrush = TryFindResource(AppConstants.ThemeKeys.LedPixelOff) as Brush ?? _offBrush;
 
         for (int r = 0; r < AppConstants.Led.GridSize; r++)
         {
             for (int c = 0; c < AppConstants.Led.GridSize; c++)
             {
-                var targetBrush = frame.Pixels[r, c] ? onBrush : _offBrush;
+                var targetBrush = frame.Pixels[r, c] ? onBrush : offBrush;
                 if (_cells[r, c].Background != targetBrush)
                     _cells[r, c].Background = targetBrush;
             }

@@ -21,6 +21,7 @@ public static class AppConstants
         public const string OllamaModel = "qwen2.5:3b";
         public const string Hotkey = "Alt+Space";
         public const string OllamaKeepAlive = "5m";
+        public const string ThemeName = "MidnightLavender";
         public const int OllamaTimeoutSeconds = 60;
         public const int HardwarePollIntervalMs = 1500;
         public const int HardwareBackgroundPollMs = 5000;

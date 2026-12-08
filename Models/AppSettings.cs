@@ -27,6 +27,7 @@ public class HardwareMonitorSettings
 public class WidgetSettings
 {
     public string Hotkey { get; set; } = AppConstants.Defaults.Hotkey;
+    public string CurrentTheme { get; set; } = AppConstants.Defaults.ThemeName;
     public int PopoverAutoCloseSeconds { get; set; } = AppConstants.Defaults.PopoverAutoCloseSeconds;
     public bool AutoStartWithWindows { get; set; } = true;
 }

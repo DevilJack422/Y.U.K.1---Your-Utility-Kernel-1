@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using YUK1.Constants;
 using YUK1.Models;
@@ -14,6 +16,7 @@ public class ConfigurationService : IConfigurationService
     private const int MinPopoverAutoCloseSeconds = 3;
 
     private readonly string _basePath;
+    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
     public AppSettings Settings { get; private set; } = new();
 
@@ -34,6 +37,13 @@ public class ConfigurationService : IConfigurationService
         ValidateAndSanitize(settings);
 
         Settings = settings;
+    }
+
+    public async Task SaveAsync()
+    {
+        string filePath = Path.Combine(_basePath, "appsettings.json");
+        var json = JsonSerializer.Serialize(Settings, WriteOptions);
+        await File.WriteAllTextAsync(filePath, json); 
     }
 
     private static void ValidateAndSanitize(AppSettings settings)

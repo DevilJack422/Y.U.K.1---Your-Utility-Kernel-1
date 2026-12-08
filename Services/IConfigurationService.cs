@@ -7,4 +7,5 @@ public interface IConfigurationService
     AppSettings Settings { get; }
 
     public void Reload(); // Read config file and run validation
+    public Task SaveAsync();
 }
