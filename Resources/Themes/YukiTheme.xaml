@@ -18,7 +18,8 @@
     <Color x:Key="DangerColor">#EF8F9B</Color>
 
     <Color x:Key="LedScreenBgColor">#0B0F17</Color>
-    <Color x:Key="LedPixelOffColor">#161D2B</Color>
+    <!-- Hạ độ sáng hạt LED tắt xuống sâu hơn để tăng tương phản OLED -->
+    <Color x:Key="LedPixelOffColor">#111722</Color>
 
     <Color x:Key="TextPrimaryColor">#F3F4F6</Color>
     <Color x:Key="TextSecondaryColor">#9CA3AF</Color>
@@ -79,42 +80,38 @@
                       Opacity="0.40"/>
 
     <!-- =========================================================
-         COMPONENT STYLES
+         COMPONENT STYLES (DÙNG DYNAMICRESOURCE CHO LIVE THEME)
          ========================================================= -->
-    <!-- Thẻ chỉ số tài nguyên (6 ô) -->
     <Style x:Key="MetricCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource SlateBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource SoftSlateBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SlateBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftSlateBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Padding" Value="8,7"/>
     </Style>
 
-    <!-- Label tiêu đề thẻ chỉ số -->
     <Style x:Key="MetricLabelStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="9.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
     </Style>
 
-    <!-- Giá trị số liệu thời gian thực -->
     <Style x:Key="MetricValueStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="Margin" Value="0,3,0,0"/>
     </Style>
 
-    <!-- Nút icon nhỏ (VD: Chat History Toggle góc trên phải) -->
     <Style x:Key="IconToggleButtonStyle" TargetType="ToggleButton">
         <Setter Property="Width" Value="28"/>
         <Setter Property="Height" Value="28"/>
-        <Setter Property="Background" Value="{StaticResource SlateBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource SoftSlateBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SlateBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftSlateBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -129,13 +126,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource MoonlightBlueBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource MoonlightBlueBrush}"/>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource MoonlightBlueBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource MoonlightBlueBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource SoftSlateBrush}"/>
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource LavenderBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource LavenderBrush}"/>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource SoftSlateBrush}"/>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource LavenderBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource LavenderBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -143,16 +140,62 @@
         </Setter>
     </Style>
 
-    <!-- Thanh nhập liệu dạng viên thuốc (Pill Input) -->
     <Style x:Key="PillTextBoxStyle" TargetType="TextBox">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="CaretBrush" Value="{StaticResource MoonlightBlueBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource MoonlightBlueBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
         <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Padding" Value="4,0"/>
+    </Style>
+
+    <!-- Styles dành cho Tab Settings -->
+    <Style x:Key="SettingsInputStyle" TargetType="TextBox">
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Background" Value="{DynamicResource MidnightBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource MoonlightBlueBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftSlateBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="6,0"/>
+    </Style>
+
+    <Style x:Key="SmallActionButtonStyle" TargetType="Button">
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Background" Value="{DynamicResource SlateBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MoonlightBlueBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftSlateBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource MoonlightBlueBrush}"/>
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource SoftSlateBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 </ResourceDictionary>

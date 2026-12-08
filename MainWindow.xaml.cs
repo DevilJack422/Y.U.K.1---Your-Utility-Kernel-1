@@ -109,9 +109,7 @@ public partial class MainWindow : Window
         if (!_allowedClose)
         {
             e.Cancel = true;
-            Hide();
-            _popoverWindow?.Hide();
-        }
+            HideAndTrimMemory();        }
         base.OnClosing(e);
     }
 
