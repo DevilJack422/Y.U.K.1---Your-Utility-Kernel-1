@@ -103,6 +103,11 @@ public partial class MainWindow : Window
         LocationChanged += OnLocationChanged;
     }
 
+    public void AttachSettingService(IConfigurationService configService, IThemeService themeService)
+    {
+        SettingsPanel.Initialize(configService, themeService);
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         if (!_allowedClose)

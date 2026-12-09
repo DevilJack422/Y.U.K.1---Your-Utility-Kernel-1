@@ -18,6 +18,7 @@ public partial class App : Application
     private MainWindow? _mainWindow;
     private IOllamaClient? _ollamaClient;
     private ICommandSecurityGuard? _securityGuard;
+    private IThemeService? _themeService;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -30,8 +31,12 @@ public partial class App : Application
 
         _startupService = new StartupService();
         _startupService.SetEnabled(setting.Widget.AutoStartWithWindows);
+        
+        _themeService = new ThemeService();
+        _themeService.ApplyTheme(setting.Widget.CurrentTheme);
 
         _mainWindow = new MainWindow();
+        _mainWindow.AttachSettingService(_configService, _themeService);
         _mainWindow.Show();
 
         _hotkeyService = new HotkeyService();
@@ -49,6 +54,7 @@ public partial class App : Application
         var chatHistory = new ChatHistoryService();
         _mainWindow.AttachChatService(chatHistory, setting.Widget.PopoverAutoCloseSeconds, _ollamaClient, _securityGuard);
         _ = _mainWindow.CheckAiConnectionOnStartupAsync();
+
     }
 
     protected override void OnExit(ExitEventArgs e)
