@@ -55,14 +55,16 @@
                             Grid.Column="2"
                             Content="..."
                             ToolTip="Browse file .exe from device"
-                            Style="{StaticResource SmallActionButtonStyle}"/>
+                            Style="{StaticResource SmallActionButtonStyle}"
+                            Click="BrowseExeButton_Click"/>
                 </Grid>
 
                 <Button x:Name="AddAppButton"
                         Content="+ Add / Update application"
                         Style="{StaticResource SmallActionButtonStyle}"
                         HorizontalAlignment="Stretch"
-                        Margin="0,0,0,8"/>
+                        Margin="0,0,0,8"
+                        Click="AddAppButton_Click"/>
 
                 <!-- Allowed Application list -->
                 <ItemsControl x:Name="AllowedAppsItemsControl">
@@ -103,7 +105,8 @@
                                             Height="20"
                                             Padding="0"
                                             Foreground="{DynamicResource DangerBrush}"
-                                            Style="{StaticResource SmallActionButtonStyle}"/>
+                                            Style="{StaticResource SmallActionButtonStyle}"
+                                            Click="RemoveAppButton_Click"/>
                                 </Grid>
                             </Border>
                         </DataTemplate>

@@ -52,7 +52,10 @@ public static class AppConstants
     {
         public const string GetSummary = "GetSummary";
         public const string OpenApp = "OpenApp";
+        public const string CloseApp = "CloseApp";
         public const string ToggleDarkMode = "ToggleDarkMode";
+        public const string ChangeTheme = "ChangeTheme";
+        public const string AddAllowedApp = "AddAllowedApp";
     }
 
     public static class OllamaEndPoint

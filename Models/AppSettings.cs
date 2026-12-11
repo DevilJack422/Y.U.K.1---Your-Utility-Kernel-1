@@ -8,6 +8,8 @@ public class AppSettings
     public HardwareMonitorSettings HardwareMonitor { get; set; } = new();
     public WidgetSettings Widget { get; set; } = new();
     public SecuritySettings Security { get; set; } = new();
+    public List<string> ProtectedProcesses { get; set; } = new();
+    public int GracefulCloseTimeoutMs { get; set; } = 2000;
 }
 
 public class OllamaSettings

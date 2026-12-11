@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Y.U.K.1 Response"
-        Width="276"
+        Width="292"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -20,11 +20,14 @@
                 CornerRadius="16"
                 Padding="14,12"
                 Cursor="Hand"
+                AllowDrop="True"
                 Effect="{DynamicResource AiGlowEffect}"
-                MouseLeftButtonDown="PopoverRoot_MouseLeftButtonDown">
+                MouseLeftButtonDown="PopoverRoot_MouseLeftButtonDown"
+                DragOver="PopoverRoot_DragOver"
+                Drop="PopoverRoot_Drop">
 
             <StackPanel>
-                <!-- Header: Chấm nhận diện AI + Nhãn Y.U.K.1 -->
+                <!-- Header -->
                 <Grid Margin="0,0,0,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Ellipse Width="7"
@@ -32,16 +35,17 @@
                                  Fill="{DynamicResource DreamLilacBrush}"
                                  Margin="0,0,6,0"/>
                         <TextBlock Text="Y.U.K.1"
-                                   FontFamily="{DynamicResource MonoFont}"
+                                   FontFamily="{StaticResource MonoFont}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource DreamLilacBrush}"/>
                     </StackPanel>
 
-                    <TextBlock Text="Close"
+                    <TextBlock x:Name="DismissHintText"
+                               Text="Click to close"
                                HorizontalAlignment="Right"
                                VerticalAlignment="Center"
-                               FontFamily="{DynamicResource PrimaryFont}"
+                               FontFamily="{StaticResource PrimaryFont}"
                                FontSize="9.5"
                                Foreground="{DynamicResource TextMutedBrush}"/>
                 </Grid>
@@ -49,16 +53,17 @@
                 <!-- Nội dung phản hồi của AI -->
                 <TextBlock x:Name="ResponseTextBlock"
                            TextWrapping="Wrap"
-                           FontFamily="{DynamicResource PrimaryFont}"
+                           FontFamily="{StaticResource PrimaryFont}"
                            FontSize="12.5"
                            LineHeight="18"
                            Foreground="{DynamicResource TextPrimaryBrush}"/>
 
-                <!-- Khối xác nhận lệnh hệ thống (Human-in-the-loop, mặc định ẩn) -->
+                <!-- KHỐI 1: XÁC NHẬN LỆNH HỆ THỐNG (HUMAN-IN-THE-LOOP) -->
                 <Border x:Name="ConfirmationPanel"
                         Visibility="Collapsed"
                         Margin="0,10,0,0"
                         Padding="10,8"
+                        Cursor="Arrow"
                         Background="{DynamicResource SlateBrush}"
                         BorderBrush="{DynamicResource SoftSlateBrush}"
                         BorderThickness="1"
@@ -66,7 +71,7 @@
                     <StackPanel>
                         <TextBlock x:Name="ActionSummaryText"
                                    TextWrapping="Wrap"
-                                   FontFamily="{DynamicResource MonoFont}"
+                                   FontFamily="{StaticResource MonoFont}"
                                    FontSize="11"
                                    Foreground="{DynamicResource WarningBrush}"
                                    Margin="0,0,0,8"/>
@@ -84,6 +89,80 @@
                                     Click="ConfirmButton_Click"/>
 
                             <Button x:Name="CancelButton"
+                                    Content="Cancel"
+                                    Height="26"
+                                    Margin="4,0,0,0"
+                                    Cursor="Hand"
+                                    Background="{DynamicResource SlateBrush}"
+                                    Foreground="{DynamicResource DangerBrush}"
+                                    FontWeight="SemiBold"
+                                    BorderBrush="{DynamicResource DangerBrush}"
+                                    BorderThickness="1"
+                                    Click="CancelButton_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- KHỐI 2: HỘP BỎ FILE / ĐƯỜNG DẪN THÊM APP NGAY TỪ CHAT (MỚI) -->
+                <Border x:Name="AppRegistrationPanel"
+                        Visibility="Collapsed"
+                        Margin="0,10,0,0"
+                        Padding="10,8"
+                        Cursor="Arrow"
+                        Background="{DynamicResource SlateBrush}"
+                        BorderBrush="{DynamicResource SoftSlateBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Text="Drop .exe file here, paste path, or browse:"
+                                   FontFamily="{StaticResource PrimaryFont}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,6"/>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="PopupExePathInput"
+                                     Grid.Column="0"
+                                     ToolTip="Path to .exe file"
+                                     Style="{StaticResource SettingsInputStyle}"
+                                     Margin="0,0,4,0"/>
+
+                            <Button x:Name="PopupBrowseButton"
+                                    Grid.Column="1"
+                                    Content="..."
+                                    Style="{StaticResource SmallActionButtonStyle}"
+                                    Click="PopupBrowseButton_Click"/>
+                        </Grid>
+
+                        <TextBlock Text="Short call name (Alias for AI):"
+                                   FontFamily="{StaticResource PrimaryFont}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,0,0,4"/>
+
+                        <TextBox x:Name="PopupAliasInput"
+                                 ToolTip="e.g. chrome, vscode"
+                                 Style="{StaticResource SettingsInputStyle}"
+                                 Margin="0,0,0,8"/>
+
+                        <UniformGrid Columns="2">
+                            <Button x:Name="PopupSaveAppButton"
+                                    Content="Save App"
+                                    Height="26"
+                                    Margin="0,0,4,0"
+                                    Cursor="Hand"
+                                    Background="{DynamicResource MoonlightBlueBrush}"
+                                    Foreground="{DynamicResource MidnightBrush}"
+                                    FontWeight="SemiBold"
+                                    BorderThickness="0"
+                                    Click="PopupSaveAppButton_Click"/>
+
+                            <Button x:Name="PopupCancelAppButton"
                                     Content="Cancel"
                                     Height="26"
                                     Margin="4,0,0,0"
