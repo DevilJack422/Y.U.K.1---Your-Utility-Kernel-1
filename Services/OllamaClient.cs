@@ -1,3 +1,4 @@
+using System.Drawing.Imaging;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +10,7 @@ namespace YUK1.Services;
 public class OllamaClient : DisposableServiceBase, IOllamaClient
 {
     private const int HealthCheckTimeoutSeconds = 3;
+    private const int MaxContextMessages = 10;
     private const string SystemPrompt = "You are Y.U.K.1, a lightweight system assistant on Windows 11. Give short answers in under 3 sentences. Only use tools when the user asks to check system specs, open an app, or switch between Light/Dark mode.";
 
     private readonly IConfigurationService _configService;
@@ -47,15 +49,23 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
             new { role = "system", content = SystemPrompt }
         };
 
-        foreach (var message in history)
+        int startIndex = Math.Max(0, history.Count - MaxContextMessages); // Only check 10 latest messages
+        string lastRole = "system";
+        for (int i = startIndex; i < history.Count; i++)
         {
+            var message = history[i];
             if (message.Role != ChatRole.User && message.Role != ChatRole.Assistant) continue;
 
-            messages.Add(new
+            string currentRole = message.Role == ChatRole.User ? "user" : "assistant";
+            var payloadItem = new { role = currentRole, content = message.Content };
+
+            if (currentRole == "user" && lastRole == "user")
+                messages[messages.Count - 1] = payloadItem;
+            else
             {
-                role = message.Role == ChatRole.User ? "user" : "assistant",
-                content = message.Content
-            });
+                messages.Add(payloadItem);
+                lastRole = currentRole;
+            }
         }
 
         var ollamaFields = new
@@ -120,7 +130,7 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
                 };
             }
         }
-
+        if (string.IsNullOrWhiteSpace(content)) content = "I don't have a tool for that action yet. Please try again later!";
         return new AiReply { Text = content.Trim() };
     }
 
@@ -153,7 +163,7 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
                 {
                     type = "object",
                     properties = new { }
-                }  
+                }
             },
         };
 
