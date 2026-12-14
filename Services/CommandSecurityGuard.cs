@@ -13,11 +13,13 @@ public class CommandSecurityGuard : ICommandSecurityGuard
 
     private readonly IConfigurationService _configService;
     private readonly IHardwareMonitorService _hardwareMonitor;
+    private readonly IAppLifecycleService _appLifecycle;
 
-    public CommandSecurityGuard(IConfigurationService configService, IHardwareMonitorService hardwareMonitor)
+    public CommandSecurityGuard(IConfigurationService configService, IHardwareMonitorService hardwareMonitor, IAppLifecycleService appLifecycle)
     {
         _configService = configService;
         _hardwareMonitor = hardwareMonitor;
+        _appLifecycle = appLifecycle;
     }
 
     public bool IsToolAllowed(string toolName)
@@ -65,7 +67,7 @@ public class CommandSecurityGuard : ICommandSecurityGuard
         }
         else if (string.Equals(request.ToolName, AppConstants.Tools.OpenApp, StringComparison.OrdinalIgnoreCase))
         {
-            return OpenWhitelistedApp(request.Argument);
+            return _appLifecycle.OpenApp(request.Argument);
         }
         else if (string.Equals(request.ToolName, AppConstants.Tools.ToggleDarkMode, StringComparison.OrdinalIgnoreCase))
         {
@@ -83,20 +85,6 @@ public class CommandSecurityGuard : ICommandSecurityGuard
                 $"RAM: {monitor.RamUsagePercent:0}% | " +
                 $"GPU: {monitor.GpuUsagePercent:0}% | " +
                 $"Storge: {monitor.StorageUsedGb:0.0}/{monitor.StorageTotalGb:0} GB.";
-    }
-
-    private string OpenWhitelistedApp(string? appName)
-    {
-        var allowedApps = _configService.Settings.Security.AllowedApps;
-
-        if (string.IsNullOrWhiteSpace(appName) || !allowedApps.TryGetValue(appName.Trim(), out string? targetExe) || string.IsNullOrWhiteSpace(targetExe))
-            return $"{appName} is not in the safe list to opened!";
-        else
-        {
-            try { Process.Start(new ProcessStartInfo(targetExe) { UseShellExecute = true }); } 
-            catch { return $"Failed to open {appName}."; }
-        }
-        return $"Opened {appName}.";
     }
 
     private static string ToggleWindowsDarkMode()

@@ -8,8 +8,6 @@ public class AppSettings
     public HardwareMonitorSettings HardwareMonitor { get; set; } = new();
     public WidgetSettings Widget { get; set; } = new();
     public SecuritySettings Security { get; set; } = new();
-    public List<string> ProtectedProcesses { get; set; } = new();
-    public int GracefulCloseTimeoutMs { get; set; } = 2000;
 }
 
 public class OllamaSettings
@@ -39,4 +37,6 @@ public class SecuritySettings
     public List<string> AllowedTools { get; set; } = new();
     public bool RequireConfirmation { get; set; } = true;
     public Dictionary<string, string> AllowedApps { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<string> ProtectedProcesses { get; set; } = new();
+    public int GracefulCloseTimeoutMs { get; set; } = 2000;
  }
