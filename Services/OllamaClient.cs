@@ -1,4 +1,3 @@
-using System.Drawing.Imaging;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -11,15 +10,16 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
 {
     private const int HealthCheckTimeoutSeconds = 3;
     private const int MaxContextMessages = 10;
-    private const string SystemPrompt = "You are Y.U.K.1, a lightweight system assistant on Windows 11. Give short answers in under 3 sentences. Only use tools when the user asks to check system specs, open an app, or switch between Light/Dark mode.";
+    private const string SystemPrompt = "You are Y.U.K.1, a lightweight system assistant on Windows 11. Give short answers in under 3 sentences. Only use tools when the user asks to check system specs, open an app, close an app, change Y.U.K.1 theme, add a new allowed app or switch between Light/Dark mode.";
 
     private readonly IConfigurationService _configService;
+    private readonly IThemeService _themeService;
     private readonly HttpClient _httpClient;
-    private static readonly object[] _toolDefinitions = BuildToolDefinitions();
 
-    public OllamaClient(IConfigurationService configService)
+    public OllamaClient(IConfigurationService configService, IThemeService themeService)
     {
         _configService = configService;
+        _themeService = themeService;
         _httpClient = new HttpClient();
 
         _httpClient.BaseAddress = new Uri(_configService.Settings.Ollama.BaseUrl);
@@ -73,7 +73,7 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
 
             model = ollamaCfg.ModelName,
             messages,
-            tools = _toolDefinitions,
+            tools = BuildToolDefinitions(),
             stream = false,
             keep_alive = ollamaCfg.KeepAlive
         };
@@ -115,7 +115,7 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
         {
             var func = calls[0].GetProperty("function");
             string toolName = func.GetProperty("name").GetString() ?? string.Empty;
-            string? arg = func.TryGetProperty("arguments", out var args) && args.TryGetProperty("app_name", out var app) ? app.GetString() : null;
+            string? arg = ExtractFirstArgument(func);
 
             if (!string.IsNullOrWhiteSpace(toolName))
             {
@@ -134,54 +134,81 @@ public class OllamaClient : DisposableServiceBase, IOllamaClient
         return new AiReply { Text = content.Trim() };
     }
 
-    private static object[] BuildToolDefinitions()
+    private static string? ExtractFirstArgument(JsonElement func)
     {
-        var openAppFunc = new
+        if (!func.TryGetProperty("arguments", out var args) || args.ValueKind != JsonValueKind.Object) 
+            return null;
+        
+        foreach (var prop in args.EnumerateObject())
         {
-            type = "function",
-            function = new
-            {
-                name = AppConstants.Tools.OpenApp,
-                description = "Open a safe whitelisted destop application by name (e.g. notepad, calc, paint, explorer, taskmgr)",
-                parameters = new
-                {
-                    type = "object",
-                    properties = new { app_name = new { type = "string" } },
-                    required = new[] { "app_name" }
-                }
-            },
-        };
+            if (prop.Value.ValueKind == JsonValueKind.String)
+                return prop.Value.GetString();
+        }
+        return null;
+    }
 
-        var getSummeryFunc = new
+    private static object CreateTool(string name, string description, object? properties = null, string[]? required = null)
+    {
+        return new
         {
             type = "function",
             function = new
             {
-                name = AppConstants.Tools.GetSummary,
-                description = "Summary all monitor system (e.g. CPU, RAM, GPU, Storge)",
+                name,
+                description,
                 parameters = new
                 {
                     type = "object",
-                    properties = new { }
-                }
-            },
-        };
-
-        var toggleDarkModeFunc = new
-        {
-            type = "function",
-            function = new
-            {
-                name = AppConstants.Tools.ToggleDarkMode,
-                description = "Switch to light/dark theme mode",
-                parameters = new
-                {
-                    type = "object",
-                    properties = new { }
+                    properties = properties ?? new { },
+                    required = required ?? Array.Empty<string>()
                 }
             }
         };
+    }
 
-        return new object[] { getSummeryFunc, openAppFunc, toggleDarkModeFunc };
+    private object[] BuildToolDefinitions()
+    {
+        string appList = string.Join(", ", _configService.Settings.Security.AllowedApps.Keys);
+        string themeList = string.Join(", ", _themeService.GetAvailableThemes());
+
+        return new[]
+        {
+            CreateTool(
+                name: AppConstants.Tools.GetSummary,
+                description: "Summary all system monitors (CPU, GPU, RAM, Storge, Network)."
+            ),
+
+            CreateTool(
+                name: AppConstants.Tools.OpenApp,
+                description: $"Open a safe whitelist destop application by name. Available apps: {appList}",
+                properties: new { app_name = new { type = "string", description = "Name of the app to open" } },
+                required: new[] { "app_name" }
+            ),
+
+            CreateTool(
+                name: AppConstants.Tools.CloseApp,
+                description: $"Close a safe whitelist destop application by name. Available apps: {appList}",
+                properties: new { app_name = new { type = "string", description = "Name of the app to close" } },
+                required: new[] { "app_name" }
+            ),
+
+            CreateTool(
+                name: AppConstants.Tools.ChangeTheme,
+                description: $"Change Y.U.K.1 themes. Available themes: {themeList}",
+                properties: new { theme_name = new { type = "string", description = "Name of theme to change" } },
+                required: new[] { "theme_name" }
+            ),
+
+            CreateTool(
+                name: AppConstants.Tools.AddAllowedApp,
+                description: "Open a file drop/input box so user can add or register a new application to the allowed list.",
+                properties: new { app_name = new { type = "string", description = "Optional short alias name (e.g. chrome, vscode)" } }
+            ),
+
+            CreateTool(
+                name: AppConstants.Tools.ToggleDarkMode,
+                description: $"Switch Windows light/dark mode"
+            )
+        };
     }
 }

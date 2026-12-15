@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Win32;
 using YUK1.Constants;
 using YUK1.Models;
@@ -14,12 +13,23 @@ public class CommandSecurityGuard : ICommandSecurityGuard
     private readonly IConfigurationService _configService;
     private readonly IHardwareMonitorService _hardwareMonitor;
     private readonly IAppLifecycleService _appLifecycle;
+    private readonly IThemeService _themeService;
+    private readonly Dictionary<string, Func<string?, string>> _toolHandlers;
 
-    public CommandSecurityGuard(IConfigurationService configService, IHardwareMonitorService hardwareMonitor, IAppLifecycleService appLifecycle)
+    public CommandSecurityGuard(IConfigurationService configService, IHardwareMonitorService hardwareMonitor, IAppLifecycleService appLifecycle, IThemeService themeService)
     {
         _configService = configService;
         _hardwareMonitor = hardwareMonitor;
         _appLifecycle = appLifecycle;
+        _themeService = themeService;
+        _toolHandlers = new Dictionary<string, Func<string?, string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            [AppConstants.Tools.GetSummary] = _ => BuildHardwareSummary(),
+            [AppConstants.Tools.OpenApp] = arg => _appLifecycle.OpenApp(arg),
+            [AppConstants.Tools.CloseApp] = arg => _appLifecycle.CloseApp(arg),
+            [AppConstants.Tools.ChangeTheme] = arg => ExecuteChangeTheme(arg),
+            [AppConstants.Tools.ToggleDarkMode] = _ => ToggleWindowsDarkMode()
+        };
     }
 
     public bool IsToolAllowed(string toolName)
@@ -39,7 +49,10 @@ public class CommandSecurityGuard : ICommandSecurityGuard
 
     public bool RequiresConfirmation(string toolName)
     {
-        if (StringComparer.OrdinalIgnoreCase.Equals(toolName, AppConstants.Tools.GetSummary)) return false;
+        if (StringComparer.OrdinalIgnoreCase.Equals(toolName, AppConstants.Tools.GetSummary) ||
+            StringComparer.OrdinalIgnoreCase.Equals(toolName, AppConstants.Tools.ChangeTheme) ||
+            StringComparer.OrdinalIgnoreCase.Equals(toolName, AppConstants.Tools.AddAllowedApp)) 
+                return false;
         else return _configService.Settings.Security.RequireConfirmation;
     }
 
@@ -48,7 +61,9 @@ public class CommandSecurityGuard : ICommandSecurityGuard
         if (request == null) return string.Empty;
 
         if (string.Equals(request.ToolName, AppConstants.Tools.OpenApp, StringComparison.OrdinalIgnoreCase))
-            return $"Excute open app: {request.Argument ?? "Not found!"}";
+            return $"Opene application: {request.Argument ?? "Not found!"}";
+        else if (string.Equals(request.ToolName, AppConstants.Tools.CloseApp, StringComparison.OrdinalIgnoreCase))
+            return $"Close application: {request.Argument}";
         else if (string.Equals(request.ToolName, AppConstants.Tools.ToggleDarkMode, StringComparison.OrdinalIgnoreCase))
             return "Switching Light / Dark theme of Windows 11.";
 
@@ -59,22 +74,11 @@ public class CommandSecurityGuard : ICommandSecurityGuard
     {
         if (request == null) return string.Empty;
 
-        if (!IsToolAllowed(request.ToolName)) return "The command was blocked because it's not on the AllowedTools list!";
+        if (!IsToolAllowed(request.ToolName))
+            return "The command was blocked because it's not on the AllowedTools list!";
 
-        if (string.Equals(request.ToolName, AppConstants.Tools.GetSummary, StringComparison.OrdinalIgnoreCase))
-        {
-            return BuildHardwareSummary();
-        }
-        else if (string.Equals(request.ToolName, AppConstants.Tools.OpenApp, StringComparison.OrdinalIgnoreCase))
-        {
-            return _appLifecycle.OpenApp(request.Argument);
-        }
-        else if (string.Equals(request.ToolName, AppConstants.Tools.ToggleDarkMode, StringComparison.OrdinalIgnoreCase))
-        {
-            return ToggleWindowsDarkMode();
-        }
-
-        return $"{request.Argument} is not supported!";
+        return _toolHandlers.TryGetValue(request.ToolName, out var handler)
+            ? handler(request.Argument) : $"{request.ToolName} is not supported";
     }
 
     private string BuildHardwareSummary()
@@ -85,6 +89,32 @@ public class CommandSecurityGuard : ICommandSecurityGuard
                 $"RAM: {monitor.RamUsagePercent:0}% | " +
                 $"GPU: {monitor.GpuUsagePercent:0}% | " +
                 $"Storge: {monitor.StorageUsedGb:0.0}/{monitor.StorageTotalGb:0} GB.";
+    }
+
+    private string ExecuteChangeTheme(string? themeName)
+    {
+        var availableThemes = _themeService.GetAvailableThemes();
+        var list = string.Join(", ", availableThemes);
+
+        if (string.IsNullOrWhiteSpace(themeName))
+        {
+            return $"Please specify a theme. Available themes: {list}";
+        }
+
+        var matchedTheme = availableThemes.FirstOrDefault(t => t.Equals(themeName.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (matchedTheme == null)
+            return $"Theme {themeName} not found. Available themes: {list}";
+
+
+        bool success = _themeService.ApplyTheme(matchedTheme);
+        if (success)
+        {
+            _configService.Settings.Widget.CurrentTheme = _themeService.CurrentTheme;
+            _ = _configService.SaveAsync();
+            return $"Switched theme to {_themeService.CurrentTheme}";
+        }
+        
+        return $"Failed to apply theme {matchedTheme}";
     }
 
     private static string ToggleWindowsDarkMode()

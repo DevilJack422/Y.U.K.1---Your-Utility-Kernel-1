@@ -70,9 +70,9 @@ public class AppLifecycleService : IAppLifecycleService
                 if (proc.Id == Environment.ProcessId) continue;
                 try
                 {
-                    if (!proc.HasExited) proc.Kill();
                     proc.CloseMainWindow();
                     proc.WaitForExit(_configService.Settings.Security.GracefulCloseTimeoutMs);
+                    if (!proc.HasExited) proc.Kill();
                     closedCount++;
                 }
                 catch { }
