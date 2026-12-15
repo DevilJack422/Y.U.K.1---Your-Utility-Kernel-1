@@ -19,6 +19,7 @@ public partial class App : Application
     private IOllamaClient? _ollamaClient;
     private ICommandSecurityGuard? _securityGuard;
     private IThemeService? _themeService;
+    private IAppLifecycleService? _appLifecycle;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -34,9 +35,11 @@ public partial class App : Application
         
         _themeService = new ThemeService();
         _themeService.ApplyTheme(setting.Widget.CurrentTheme);
+        
+        _appLifecycle = new AppLifecycleService(_configService);
 
         _mainWindow = new MainWindow();
-        _mainWindow.AttachSettingService(_configService, _themeService);
+        _mainWindow.AttachSettingService(_configService, _themeService, _appLifecycle);
         _mainWindow.Show();
 
         _hotkeyService = new HotkeyService();
@@ -48,8 +51,8 @@ public partial class App : Application
         _hardwareMonitorService = new HardwareMonitorService();
         _mainWindow.AttachHardwareMonitor(_hardwareMonitorService, setting.HardwareMonitor.PollIntervalMs);
 
-        _ollamaClient = new OllamaClient(_configService);
-        _securityGuard = new CommandSecurityGuard(_configService, _hardwareMonitorService);
+        _ollamaClient = new OllamaClient(_configService, _themeService);
+        _securityGuard = new CommandSecurityGuard(_configService, _hardwareMonitorService, _appLifecycle, _themeService);
 
         var chatHistory = new ChatHistoryService();
         _mainWindow.AttachChatService(chatHistory, setting.Widget.PopoverAutoCloseSeconds, _ollamaClient, _securityGuard);

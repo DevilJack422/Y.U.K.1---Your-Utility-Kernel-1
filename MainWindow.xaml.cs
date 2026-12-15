@@ -1,12 +1,10 @@
-﻿using System.CodeDom;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
-using System.Windows.Forms.VisualStyles;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -14,7 +12,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using Microsoft.VisualBasic.ApplicationServices;
 using YUK1.Constants;
 using YUK1.Models;
 using YUK1.Services;
@@ -27,7 +24,6 @@ namespace YUK1;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private const int DemoThinkingDelayMs = 600;
     private const int MoodResetDelayMs = 5000;
     private const int StartupWarningDelayMs = 3000;
 
@@ -37,6 +33,7 @@ public partial class MainWindow : Window
     private ResponsePopoverWindow? _popoverWindow;
     private IOllamaClient? _ollamaClient;
     private ICommandSecurityGuard? _securityGuard;
+    private IAppLifecycleService? _appLifecycle;
 
     private bool _isPollingHardware;
     private bool _allowedClose;
@@ -103,9 +100,10 @@ public partial class MainWindow : Window
         LocationChanged += OnLocationChanged;
     }
 
-    public void AttachSettingService(IConfigurationService configService, IThemeService themeService)
+    public void AttachSettingService(IConfigurationService configService, IThemeService themeService, IAppLifecycleService appLifecycle)
     {
-        SettingsPanel.Initialize(configService, themeService);
+        _appLifecycle = appLifecycle;
+        SettingsPanel.Initialize(configService, themeService, appLifecycle);
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -153,6 +151,13 @@ public partial class MainWindow : Window
     private void OnLocationChanged(object? sender, EventArgs e)
     {
         _popoverWindow?.UpdatePositionNear(this);
+    }
+
+    private void OnInteractiveToolCompleted(string message)
+    {
+        _chatHistory?.AddMessage(ChatRole.Assistant, message);
+        _popoverWindow?.ShowResponse(this, message);
+        _ = FlashMoodAsync(PixelMood.Happy);
     }
 
     private void CancelToolRequest()
@@ -214,17 +219,13 @@ public partial class MainWindow : Window
         ChatInputBox.Clear();
 
         _chatHistory.AddMessage(ChatRole.User, userText);
-
         PixelFace.SetMood(PixelMood.Thinking);
 
         var reply = await _ollamaClient.SendChatAsync(_chatHistory.Messages);
         if (reply.IsError == true)
         {
             _popoverWindow?.ShowResponse(this, reply.Text);
-
-            PixelFace.SetMood(PixelMood.Error);
-            await Task.Delay(MoodResetDelayMs);
-            PixelFace.SetMood(PixelMood.Idle);
+            await FlashMoodAsync(PixelMood.Error);
         }
         else if (reply.PendingTool != null)
         {
@@ -234,43 +235,40 @@ public partial class MainWindow : Window
         {
             _chatHistory?.AddMessage(ChatRole.Assistant, reply.Text);
             _popoverWindow?.ShowResponse(this, reply.Text);
-
-            PixelFace.SetMood(PixelMood.Happy);
-            await Task.Delay(MoodResetDelayMs);
-            PixelFace.SetMood(PixelMood.Idle);
+            await FlashMoodAsync(PixelMood.Happy);
         }
     }
 
     private async Task HandleToolCallAsync(ToolCallRequest tool)
     {
-        if (_securityGuard == null) return;
+        if (_securityGuard == null || tool == null) return;
 
+        // Branch cancel tools are not in allowed list
         if (!_securityGuard.IsToolAllowed(tool.ToolName))
         {
             _popoverWindow?.ShowResponse(this, $"{tool.ToolName} is not on the AllowedTool list!");
-
-            PixelFace.SetMood(PixelMood.Warning);
-            await Task.Delay(MoodResetDelayMs);
-            PixelFace.SetMood(PixelMood.Idle);
-
+            await FlashMoodAsync(PixelMood.Warning);
             return;
         }
-        else if (_securityGuard.RequiresConfirmation(tool.ToolName))
+
+        // Branch for tools need open UI interactiomn popup (ex: Register new allowed app)
+        if (TryHandleInteractiveTool(tool)) return;
+
+        // Branch for background tools need user confirmation
+        if (_securityGuard.RequiresConfirmation(tool.ToolName))
         {
-            _popoverWindow?.ShowConfirmation(this,
-                                            "YUK1 wants to execute command",
-                                            _securityGuard.BuildActionSummary(tool),
-                                            onConfirm: async () => await ExecuteApprovedTool(tool),
-                                            onCancel: CancelToolRequest);
-            PixelFace.SetMood(PixelMood.Warning);
-            await Task.Delay(MoodResetDelayMs);
-            PixelFace.SetMood(PixelMood.Idle);
+            _popoverWindow?.ShowConfirmation(
+                this,
+                "YUK1 wants to execute command",
+                _securityGuard.BuildActionSummary(tool),
+                onConfirm: async () => await ExecuteApprovedTool(tool),
+                onCancel: CancelToolRequest);
+            await FlashMoodAsync(PixelMood.Warning);
+            return;
         }
-        else
-        {
-            await ExecuteApprovedTool(tool);
-            PixelFace.SetMood(PixelMood.Idle);
-        }
+
+        await ExecuteApprovedTool(tool);
+        PixelFace.SetMood(PixelMood.Idle);
     }
 
     private async Task ExecuteApprovedTool(ToolCallRequest tool)
@@ -285,10 +283,35 @@ public partial class MainWindow : Window
         PixelFace.SetMood(PixelMood.Idle);
     }
 
+    private async Task FlashMoodAsync(PixelMood mood)
+    {
+        PixelFace.SetMood(mood);
+        await Task.Delay(MoodResetDelayMs);
+        PixelFace.SetMood(PixelMood.Idle);
+    }
+
     private static string FormatSpeed(double bytesPerSec)
     {
         var kb = bytesPerSec / AppConstants.Unit.BytesPerKilobyte;
         if (kb >= AppConstants.Unit.BytesPerKilobyte) return $"{kb / AppConstants.Unit.BytesPerKilobyte:0.1} MB/s";
         else return $"{kb:0} KB/s";
+    }
+
+    private bool TryHandleInteractiveTool(ToolCallRequest tool)
+    {
+        if (_appLifecycle == null) return false;
+
+        if (tool.ToolName.Equals(AppConstants.Tools.AddAllowedApp, StringComparison.OrdinalIgnoreCase))
+        {
+            _popoverWindow?.ShowAppRegistration(
+                this,
+                tool.Argument,
+                _appLifecycle,
+                onComplete: OnInteractiveToolCompleted,
+                onCancel: CancelToolRequest);
+            return true;
+        }
+
+        return false;
     }
 }
